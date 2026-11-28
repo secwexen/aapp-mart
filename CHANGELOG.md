@@ -4,18 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [v0.0.1] - 2026-09-05
+# [v0.0.1] - 2026-09-05
 
-### Added
+## Added
 
 - Initial open-source pre-release of AAPP-MART Community Edition.
 - Initial architecture and core module documentation.
 - Quickstart and usage documentation.
 - Ethical-use, development, and testing documentation.
 
-## [v0.0.2] - 2026-11-17
+# [v0.0.2] - 2026-11-17
 
-### Added
+## Added
 
 - Added core execution contracts and shared interfaces for AAPP, MART, and ENGINE.
 - Added unified execution request and response structures.

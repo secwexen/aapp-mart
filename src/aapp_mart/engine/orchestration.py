@@ -103,6 +103,9 @@ class AAPPMartOrchestrator:
         """Convert a simulation result into a serializable mapping."""
 
         return {
+            "result_kind": "simulation_result",
+            "verification_status": "not_verified",
+            "verification_scope": "offline_simulation_only",
             "scenario": result.scenario,
             "events": result.events,
             "summary": result.summary,

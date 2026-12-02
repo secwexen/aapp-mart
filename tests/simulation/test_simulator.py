@@ -4,7 +4,13 @@ from typing import Any, Mapping
 
 import pytest
 
-from aapp_mart.engine.contracts import SimulationRequest, new_contract_metadata
+from aapp_mart.engine.contracts import (
+    ComponentName,
+    ExecutionRequest,
+    ExecutionStatus,
+    SimulationRequest,
+    new_contract_metadata,
+)
 from aapp_mart.engine.utils import derive_seed
 from aapp_mart.simulation.registry import SimulationScenarioRegistry
 from aapp_mart.simulation.scenario import SimulationScenario
@@ -268,3 +274,81 @@ def test_simulator_executes_empty_scenario() -> None:
     assert result.summary["total_steps"] == 0
     assert result.summary["completed_steps"] == 0
     assert not executor.executed_steps
+
+
+def test_simulator_execution_returns_successful_engine_result() -> None:
+    """Verify that MART execution returns a successful ENGINE result."""
+    scenario = create_scenario()
+    executor = RecordingStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    request = ExecutionRequest(
+        component=ComponentName.MART,
+        operation="simulate",
+        payload={
+            "scenario": "scenario-001",
+            "target": "test-target",
+            "parameters": {"environment": "test"},
+        },
+        metadata=new_contract_metadata("engine-test-001"),
+        deterministic=True,
+        seed=17,
+    )
+
+    result = simulator.execute(request)
+
+    assert result.component == ComponentName.MART
+    assert result.status == ExecutionStatus.SUCCEEDED
+    assert result.output["scenario"] == "scenario-001"
+    assert len(result.output["events"]) == 2
+
+
+def test_simulator_execution_marks_result_as_not_verified() -> None:
+    """Verify that simulation results are explicitly marked as unverified."""
+    scenario = create_scenario()
+    executor = RecordingStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    request = ExecutionRequest(
+        component=ComponentName.MART,
+        operation="simulate",
+        payload={
+            "scenario": "scenario-001",
+            "target": "test-target",
+            "parameters": {"environment": "test"},
+        },
+        metadata=new_contract_metadata("verification-test-001"),
+        deterministic=True,
+        seed=17,
+    )
+
+    result = simulator.execute(request)
+
+    assert result.status == ExecutionStatus.SUCCEEDED
+    assert result.output["result_kind"] == "simulation_result"
+    assert result.output["verification_status"] == "not_verified"
+    assert result.output["verification_scope"] == "offline_simulation_only"
+
+
+def test_simulator_execution_preserves_engine_execution_id() -> None:
+    """Verify that MART execution preserves the ENGINE execution ID."""
+    scenario = create_scenario()
+    executor = RecordingStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    request = ExecutionRequest(
+        component=ComponentName.MART,
+        operation="simulate",
+        payload={
+            "scenario": "scenario-001",
+            "target": "test-target",
+            "parameters": {},
+        },
+        metadata=new_contract_metadata("execution-id-test"),
+        deterministic=True,
+        seed=17,
+    )
+
+    result = simulator.execute(request)
+
+    assert result.execution_id == request.execution_id

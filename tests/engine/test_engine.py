@@ -942,3 +942,34 @@ def test_combined_orchestration_is_deterministic() -> None:
 
     assert first_step_seeds == second_step_seeds
     assert len(first_step_seeds) == 2
+
+
+def test_engine_preserves_mart_verification_semantics(
+    pipeline: ExecutionPipeline,
+) -> None:
+    """Verify ENGINE preserves MART simulation verification semantics."""
+    pipeline.register_component(create_mart_simulator())
+
+    request = create_mart_request()
+    result = pipeline.submit(request)
+
+    assert result.status is ExecutionStatus.SUCCEEDED
+
+    assert result.output["result_kind"] == "simulation_result"
+    assert result.output["verification_status"] == "not_verified"
+    assert result.output["verification_scope"] == "offline_simulation_only"
+
+
+def test_combined_orchestration_preserves_simulation_semantics() -> None:
+    """Verify combined orchestration preserves simulation result semantics."""
+    pipeline = create_combined_pipeline(MockAAPPBackend())
+
+    result = pipeline.submit(create_combined_request())
+
+    assert result.status is ExecutionStatus.SUCCEEDED
+
+    simulation_output = result.output["simulation"]
+
+    assert simulation_output["result_kind"] == "simulation_result"
+    assert simulation_output["verification_status"] == "not_verified"
+    assert simulation_output["verification_scope"] == "offline_simulation_only"

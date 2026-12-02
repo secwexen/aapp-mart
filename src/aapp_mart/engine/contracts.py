@@ -17,6 +17,7 @@ class ComponentName(StrEnum):
 
     AAPP = "aapp"
     MART = "mart"
+    RISK = "risk"
     ENGINE = "engine"
 
 

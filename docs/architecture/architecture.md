@@ -110,9 +110,6 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       agents.md
 │   │       concepts.md
 │   │       
-│   ├───configuration
-│   │       configuration.md
-│   │       
 │   ├───contributing
 │   │       commit-convention.md
 │   │       
@@ -148,6 +145,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       
 │   ├───reference
 │   │       api-reference.md
+│   │       configuration.md
 │   │       references.md
 │   │       
 │   ├───research
@@ -361,6 +359,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │       __init__.py
 │       │       
 │       ├───simulation
+│       │       catalog.py
 │       │       registry.py
 │       │       result.py
 │       │       scenario.py
@@ -402,6 +401,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     ├───agents
     │       test_agents.py
     │       test_agent_discovery.py
+    │       test_base.py
     │       test_lateral_movement.py
     │       test_privilege_escalation.py
     │       test_recon.py

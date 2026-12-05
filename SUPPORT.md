@@ -39,10 +39,19 @@ If you discover a **security issue**, do **NOT** open a public GitHub issue.
 
 Instead, follow the instructions in:
 
-- Open a [private GitHub Security Advisory](https://github.com/secwexen/aapp-mart/security/advisories/new)  
-- [Security Policy](SECURITY.md)
+- Open a [private GitHub Security Advisory](https://github.com/secwexen/aapp-mart/security/advisories/new)
 
 This ensures responsible disclosure and safe handling.
+
+## Issue Tracking & Status
+
+All issues are tracked using GitHub's native issue system and organized with labels for easy categorization:
+
+- **Labels**: `bug`, `enhancement`, `documentation`, `help-wanted`
+- **Milestones**: Issues are assigned to project milestones for release planning
+- **Projects**: Use the [AAPP-MART Project Board](https://github.com/users/secwexen/projects/19) to track progress
+
+You can view the status of your issue and track its progress through the project board.
 
 ## Response Commitments
 

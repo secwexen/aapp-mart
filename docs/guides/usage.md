@@ -2,8 +2,6 @@
 
 This guide explains the intended usage workflow for AAPP-MART, including input preparation, attack-path analysis, simulation, and result handling.
 
-The system is designed for authorized security assessments, controlled testing environments, cybersecurity research, and defensive security validation.
-
 ## Prerequisites
 
 Before using AAPP-MART, verify that the environment meets the project's requirements.

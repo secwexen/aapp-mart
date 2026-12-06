@@ -1,6 +1,6 @@
 # Terms of Service
 
-By using AAPP-MART, you agree to use this repository only for educational, defensive, research, and authorized security testing purposes and comply with all applicable laws and responsibilities.
+By using AAPP-MART (AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine), you agree to use this repository only for educational, defensive, research, and authorized security testing purposes and comply with all applicable laws and responsibilities.
 
 ## 1. Acceptance of Terms
 

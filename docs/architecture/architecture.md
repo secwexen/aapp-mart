@@ -91,7 +91,6 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │   FAQ.md
 │   │   GLOSSARY.md
 │   │   README.md
-│   │   community.md
 │   │   
 │   ├───ai
 │   │       ai-powered-autonomous-attack-path-prediction.md
@@ -138,6 +137,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       terms-of-service.md
 │   │       
 │   ├───product
+│   │       community.md
 │   │       differentiators.md
 │   │       examples.md
 │   │       features.md

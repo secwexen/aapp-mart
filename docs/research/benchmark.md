@@ -1,6 +1,6 @@
 # Benchmark & Performance Evaluation
 
-This document describes the benchmarking approach, performance evaluation criteria, and capability scope of AAPP-MART (AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine).
+This document describes the benchmarking approach, performance evaluation criteria, and capability scope of AAPP-MART.
 
 AAPP-MART is designed to combine attack-path prediction, attack graph analysis, multi-agent simulation, and risk assessment in a unified cybersecurity engine.
 

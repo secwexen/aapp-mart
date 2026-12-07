@@ -1,5 +1,6 @@
 """Integration tests for the API-to-ENGINE execution workflow."""
 
+from typing import Any
 from uuid import UUID
 
 from fastapi.testclient import TestClient
@@ -65,6 +66,28 @@ def _prediction_payload() -> dict[str, object]:
         },
         "objective": "assess_attack_paths",
         "model_name": "integration-test",
+        "deterministic": True,
+        "seed": 42,
+    }
+
+
+def _simulation_payload() -> dict[str, Any]:
+    """Return a valid offline MART simulation API request."""
+    return {
+        "scenario": "offline_reconnaissance",
+        "target": "staging.example.test",
+        "parameters": {
+            "observations": [
+                {
+                    "type": "host",
+                    "value": "staging.example.test",
+                },
+                {
+                    "type": "service",
+                    "value": "https",
+                },
+            ],
+        },
         "deterministic": True,
         "seed": 42,
     }
@@ -177,7 +200,146 @@ def test_api_prediction_failure_preserves_engine_lifecycle() -> None:
         assert all(event.payload["execution_id"] == execution_id for event in events)
 
 
+def test_api_simulation_executes_through_engine_lifecycle() -> None:
+    """Verify successful MART execution through the real ENGINE pipeline."""
+    with TestClient(app) as client:
+        pipeline = app.state.execution_pipeline
+
+        assert pipeline is not None
+
+        events: list[Event] = []
+        pipeline.event_publisher.subscribe(events.append)
+
+        response = client.post(
+            "/simulations/",
+            json=_simulation_payload(),
+        )
+
+        assert response.status_code == 200
+
+        result = response.json()
+        execution_id = result["execution_id"]
+
+        assert result["component"] == "mart"
+        assert result["status"] == "succeeded"
+        assert result["error"] is None
+
+        output = result["output"]
+
+        assert output["result_kind"] == "simulation_result"
+        assert output["verification_status"] == "not_verified"
+        assert output["verification_scope"] == "offline_simulation_only"
+
+        assert output["scenario"] == "offline_reconnaissance"
+
+        assert output["summary"]["state"] == "completed"
+        assert output["summary"]["total_steps"] == 1
+        assert output["summary"]["completed_steps"] == 1
+
+        simulation_events = output["events"]
+
+        assert len(simulation_events) == 1
+
+        simulation_event = simulation_events[0]
+
+        assert simulation_event["step_id"] == "reconnaissance-001"
+        assert simulation_event["action"] == "recon"
+        assert simulation_event["agent_id"] == "recon"
+        assert simulation_event["state"] == "completed"
+        assert simulation_event["result_kind"] == "simulation_event"
+        assert simulation_event["verification_status"] == "not_verified"
+
+        agent_output = simulation_event["output"]
+
+        assert agent_output["target"] == "staging.example.test"
+        assert agent_output["observation_count"] == 2
+        assert agent_output["execution_mode"] == "supplied_data_only"
+        assert agent_output["network_activity"] is False
+
+        assert pipeline.get_state(UUID(execution_id)) == ExecutionStatus.SUCCEEDED
+
+        assert [event.event_type for event in events] == [
+            EventType.EXECUTION_SUBMITTED,
+            EventType.EXECUTION_STARTED,
+            EventType.EXECUTION_SUCCEEDED,
+        ]
+
+        assert all(event.payload["execution_id"] == execution_id for event in events)
+
+
+def test_api_simulation_failure_preserves_engine_lifecycle() -> None:
+    """Verify MART agent failures follow the ENGINE failure lifecycle."""
+    payload = _simulation_payload()
+    payload["parameters"] = {
+        "observations": [
+            {},
+        ],
+    }
+
+    with TestClient(app) as client:
+        pipeline = app.state.execution_pipeline
+
+        assert pipeline is not None
+
+        events: list[Event] = []
+        pipeline.event_publisher.subscribe(events.append)
+
+        response = client.post(
+            "/simulations/",
+            json=payload,
+        )
+
+        assert response.status_code == 200
+
+        result = response.json()
+        execution_id = result["execution_id"]
+
+        assert result["component"] == "mart"
+        assert result["status"] == "failed"
+
+        assert result["error"]["type"] == "ValueError"
+        assert result["error"]["message"] == "Observation at index 0 must not be empty."
+
+        assert pipeline.get_state(UUID(execution_id)) == ExecutionStatus.FAILED
+
+        assert [event.event_type for event in events] == [
+            EventType.EXECUTION_SUBMITTED,
+            EventType.EXECUTION_STARTED,
+            EventType.EXECUTION_FAILED,
+        ]
+
+        assert all(event.payload["execution_id"] == execution_id for event in events)
+
+
+def test_api_simulation_rejects_invalid_request() -> None:
+    """Verify invalid MART requests are rejected by API validation."""
+    payload: dict[str, Any] = {
+        "scenario": "offline_reconnaissance",
+        "parameters": {
+            "observations": [],
+        },
+        "deterministic": True,
+        "seed": 42,
+    }
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/simulations/",
+            json=payload,
+        )
+
+        assert response.status_code == 422
+
+        result = response.json()
+
+        assert "detail" in result
+        assert isinstance(result["detail"], list)
+
+
 __all__ = [
     "test_api_prediction_executes_through_engine_lifecycle",
     "test_api_prediction_failure_preserves_engine_lifecycle",
+    "test_api_simulation_executes_through_engine_lifecycle",
+    "test_api_simulation_failure_preserves_engine_lifecycle",
+    "test_api_simulation_rejects_invalid_request",
 ]

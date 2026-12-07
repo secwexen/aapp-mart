@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any, TypeGuard, cast
+
+
+def _is_list(value: Any) -> TypeGuard[list[Any]]:
+    """Check whether a value is a list."""
+
+    return isinstance(value, list)
 
 
 def require_non_empty_string(value: Any, field_name: str) -> str:
@@ -31,7 +37,7 @@ def require_mapping(value: Any, field_name: str) -> dict[str, Any]:
 def require_list(value: Any, field_name: str) -> list[Any]:
     """Validate that a field is a list."""
 
-    if not isinstance(value, list):
+    if not _is_list(value):
         raise TypeError(f"{field_name} must be a list.")
 
-    return cast(list[Any], value)
+    return value

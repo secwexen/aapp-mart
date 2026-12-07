@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.version:
-        print("0.0.2")
+        print("0.0.3")
         return 0
 
     if args.check_config:

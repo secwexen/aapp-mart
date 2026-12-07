@@ -47,7 +47,7 @@ def test_successful_prediction_execution() -> None:
     pipeline = FakeExecutionPipeline(expected_result)
     workflow = PredictionWorkflow(pipeline)  # type: ignore[arg-type]
 
-    result = workflow.execute(create_request())
+    result: Any = workflow.execute(create_request())
 
     assert result is expected_result
 
@@ -106,7 +106,7 @@ def test_pipeline_result_is_not_modified() -> None:
     pipeline = FakeExecutionPipeline(expected_result)
     workflow = PredictionWorkflow(pipeline)  # type: ignore[arg-type]
 
-    result = workflow.execute(create_request())
+    result: Any = workflow.execute(create_request())
 
     assert result is expected_result
     assert result.output == {"prediction": "medium"}

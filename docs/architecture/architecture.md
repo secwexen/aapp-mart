@@ -244,7 +244,11 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │           risk.py
 │       │           simulate.py
 │       │           __init__.py
-│       │           
+│       │       
+│       ├───config
+│       │       settings.py
+│       │       __init__.py
+│       │       
 │       ├───cve
 │       │       analyzer.py
 │       │       cache.py
@@ -430,6 +434,9 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       
     ├───compliance
     │       test_audit_compliance.py
+    │       
+    ├───config
+    │       test_settings.py
     │       
     ├───cve
     │       test_cache.py

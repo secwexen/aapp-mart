@@ -8,7 +8,6 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 .
 │   .dockerignore
 │   .editorconfig
-│   .env.example
 │   .gitattributes
 │   .gitignore
 │   .pre-commit-config.yaml

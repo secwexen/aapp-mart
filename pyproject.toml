@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aapp-mart"
-version = "0.0.2"
+version = "0.0.3"
 description = "AI-powered cybersecurity engine for autonomous attack path prediction and multi-agent red team simulation. These capabilities include adversary emulation, threat modeling, security validation, risk assessment, and MITRE ATT&CK alignment."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -20,16 +20,16 @@ authors = [
 ]
 
 keywords = [
-  "ai",
+  "adversary-emulation",
+  "agentic-ai",
   "ai-security",
+  "artificial-intelligence",
   "attack-graph",
-  "autonomous-red-teaming",
+  "attack-path-analysis",
   "attack-path-prediction",
-  "attack-simulation",
-  "autonomous-agents",
+  "autonomous-red-teaming",
   "breach-and-attack-simulation",
   "cybersecurity",
-  "devsecops",
   "mitre-attack",
   "multi-agent-systems",
   "offensive-security",

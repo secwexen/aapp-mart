@@ -117,6 +117,29 @@ class ExecutionPipeline:
 
         return runtime.status
 
+    def get_result(
+        self,
+        execution_id: UUID,
+    ) -> ExecutionResult | None:
+        """Return the final result of an execution, if available.
+
+        Returns None when the execution exists but has not produced
+        a terminal result yet.
+
+        Raises:
+            ExecutionError: If the execution ID is unknown.
+        """
+        with self._lock:
+            runtime = self._states.get(execution_id)
+
+        if runtime is None:
+            raise ExecutionError(
+                "Execution result not found.",
+                execution_id=str(execution_id),
+            )
+
+        return runtime.result
+
     def get_state_history(
         self,
         execution_id: UUID,

@@ -1,4 +1,4 @@
-# AAPP-MART Documentation README
+# AAPP-MART Documentation
 
 Centralized project documentation and technical references. This folder contains all guides, references, research, and legal documents for the project.
 
@@ -33,9 +33,9 @@ Centralized project documentation and technical references. This folder contains
 
 ## Legal
 
-- [Ethics](legal/ethics.md) - Ethical principles and responsible use
-- [Privacy Policy](legal/privacy-policy.md) - Data privacy and handling guidelines
-- [Terms of Service](legal/terms-of-service.md) - Terms and conditions of use
+- [Ethics](legal/ETHICS.md) - Ethical principles and responsible use
+- [Privacy Policy](legal/PRIVACY-POLICY.md) - Data privacy and handling guidelines
+- [Terms of Service](legal/TERMS-OF-SERVICE.md) - Terms and conditions of use
 
 ## Contributing
 

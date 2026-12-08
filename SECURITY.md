@@ -1,6 +1,6 @@
 # Security Policy
 
-AAPP-MART values responsible disclosure and safe, ethical security research.  
+AAPP-MART (AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine) values responsible disclosure and safe, ethical security research.  
 This document outlines the security policy for reporting vulnerabilities, response expectations, and legal guidance.
 
 ## Reporting a Vulnerability

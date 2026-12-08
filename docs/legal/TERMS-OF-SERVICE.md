@@ -1,6 +1,6 @@
 # Terms of Service
 
-By using AAPP-MART, you agree to use this repository only for educational, defensive, research, and authorized security testing purposes and comply with all applicable laws and responsibilities.
+By using AAPP-MART (AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine), you agree to use this repository only for educational, defensive, research, and authorized security testing purposes and comply with all applicable laws and responsibilities.
 
 ## 1. Acceptance of Terms
 
@@ -39,7 +39,7 @@ The AAPP-MART source code is provided under the Apache-2.0 [LICENSE](../LICENSE)
 
 ## 7. Data Usage  
 
-User data is processed solely for the purpose of providing and improving the service. Details about data collection and processing are described in the [Privacy Policy](legal/privacy-policy.md) document.
+User data is processed solely for the purpose of providing and improving the service. Details about data collection and processing are described in the [Privacy Policy](legal/PRIVACY-POLICY.md) document.
 
 ## 8. Service Availability  
 

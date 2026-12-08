@@ -206,13 +206,15 @@ def test_execution_response_accepts_valid_data() -> None:
     execution_id = uuid4()
     successful_status = next(status for status in ExecutionStatus if status is not ExecutionStatus.FAILED)
 
-    response = ExecutionResponseSchema(
-        execution_id=execution_id,
-        component=get_component(),
-        status=successful_status,
-        output={"result": "success"},
-        completed_at=completed_at,
-        metadata=create_metadata(),
+    response = ExecutionResponseSchema.model_validate(
+        {
+            "execution_id": execution_id,
+            "component": get_component(),
+            "status": successful_status,
+            "output": {"result": "success"},
+            "completed_at": completed_at,
+            "metadata": create_metadata(),
+        }
     )
 
     assert response.execution_id == execution_id
@@ -222,16 +224,18 @@ def test_execution_response_accepts_valid_data() -> None:
 
 def test_execution_response_accepts_failed_execution() -> None:
     """Verify that a failed execution response accepts error details."""
-    response = ExecutionResponseSchema(
-        execution_id=uuid4(),
-        component=get_component(),
-        status=ExecutionStatus.FAILED,
-        output={},
-        error={
-            "type": "ExecutionError",
-            "message": "Simulation failed",
-        },
-        completed_at=datetime.now(UTC),
+    response = ExecutionResponseSchema.model_validate(
+        {
+            "execution_id": uuid4(),
+            "component": get_component(),
+            "status": ExecutionStatus.FAILED,
+            "output": {},
+            "error": {
+                "type": "ExecutionError",
+                "message": "Simulation failed",
+            },
+            "completed_at": datetime.now(UTC),
+        }
     )
 
     assert response.status is ExecutionStatus.FAILED

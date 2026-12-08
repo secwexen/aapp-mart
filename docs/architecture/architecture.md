@@ -54,14 +54,11 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │           codeql.yml
 │           dependency-review.yml
 │           docker-publish.yml
-│           greetings.yml
 │           pylint.yml
 │           python-package.yml
 │           release.yml
 │           secret-scan.yml
 │           security.yml
-│           stale.yml
-│           summary.yml
 │           
 ├───.vscode
 │       extensions.json
@@ -113,9 +110,6 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       agents.md
 │   │       concepts.md
 │   │       
-│   ├───configuration
-│   │       configuration.md
-│   │       
 │   ├───contributing
 │   │       commit-convention.md
 │   │       
@@ -143,6 +137,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       terms-of-service.md
 │   │       
 │   ├───product
+│   │       community.md
 │   │       differentiators.md
 │   │       examples.md
 │   │       features.md
@@ -151,6 +146,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       
 │   ├───reference
 │   │       api-reference.md
+│   │       configuration.md
 │   │       references.md
 │   │       
 │   ├───research
@@ -248,7 +244,11 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │           risk.py
 │       │           simulate.py
 │       │           __init__.py
-│       │           
+│       │       
+│       ├───config
+│       │       settings.py
+│       │       __init__.py
+│       │       
 │       ├───cve
 │       │       analyzer.py
 │       │       cache.py
@@ -364,6 +364,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │       __init__.py
 │       │       
 │       ├───simulation
+│       │       catalog.py
 │       │       registry.py
 │       │       result.py
 │       │       scenario.py
@@ -405,6 +406,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     ├───agents
     │       test_agents.py
     │       test_agent_discovery.py
+    │       test_base.py
     │       test_lateral_movement.py
     │       test_privilege_escalation.py
     │       test_recon.py
@@ -432,6 +434,9 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       
     ├───compliance
     │       test_audit_compliance.py
+    │       
+    ├───config
+    │       test_settings.py
     │       
     ├───cve
     │       test_cache.py

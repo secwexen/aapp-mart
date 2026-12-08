@@ -49,7 +49,7 @@ body:
     attributes:
       label: "Environment Details"
       description: "Version, OS, configuration, or any relevant environment info."
-      placeholder: "Example: Python 3.11, Ubuntu 22.04, AAPP-MART v0.1.0"
+      placeholder: "Example: Python 3.11, Ubuntu 22.04, AAPP-MART v0.0.3"
     validations:
       required: false
 

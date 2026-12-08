@@ -1,7 +1,5 @@
 # Project Governance
 
-This document describes the governance model for AAPP-MART, including project ownership, contributor responsibilities, decision-making, release management, and community expectations.
-
 ## Purpose
 
 The purpose of this governance model is to promote transparent decision-making, clear ownership, responsible development, and effective collaboration among contributors.

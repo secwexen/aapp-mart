@@ -71,10 +71,39 @@ def create_scenario() -> SimulationScenario:
     )
 
 
-def create_request(seed: int = 17) -> SimulationRequest:
+def create_three_step_scenario() -> SimulationScenario:
+    """Create a scenario containing three sequential steps."""
+    return SimulationScenario(
+        scenario_id="scenario-three-steps",
+        name="Three Step Scenario",
+        description="Simulation failure handling test",
+        steps=(
+            SimulationStep(
+                step_id="step-001",
+                name="Discovery",
+                action="discovery",
+            ),
+            SimulationStep(
+                step_id="step-002",
+                name="Validation",
+                action="validation",
+            ),
+            SimulationStep(
+                step_id="step-003",
+                name="Privilege Escalation",
+                action="privilege_escalation",
+            ),
+        ),
+    )
+
+
+def create_request(
+    seed: int = 17,
+    scenario: str = "scenario-001",
+) -> SimulationRequest:
     """Create a simulation request."""
     return SimulationRequest(
-        scenario="scenario-001",
+        scenario=scenario,
         target="test-target",
         parameters={"environment": "test"},
         metadata=new_contract_metadata("correlation-001"),
@@ -160,6 +189,7 @@ def test_simulator_passes_request_to_executor() -> None:
 
     assert len(executor.received_requests) == 2
     assert all(received is request for received in executor.received_requests)
+
     assert all(received.target == "test-target" for received in executor.received_requests)
     assert all(received.parameters == {"environment": "test"} for received in executor.received_requests)
 
@@ -223,7 +253,8 @@ def test_simulator_transitions_to_completed_state() -> None:
 def test_simulator_transitions_to_failed_state() -> None:
     """Verify that executor failures update the simulator state."""
 
-    class FailingStepExecutor:  # pylint: disable=too-few-public-methods
+    # pylint: disable-next=too-few-public-methods
+    class FailingStepExecutor:
         """Raise an error when a simulation step executes."""
 
         def execute_step(
@@ -234,6 +265,7 @@ def test_simulator_transitions_to_failed_state() -> None:
             step_seed: int,
         ) -> Mapping[str, Any]:
             """Simulate an execution failure."""
+            del scenario, step, request, step_seed
             raise RuntimeError("Step execution failed.")
 
     scenario = create_scenario()
@@ -352,3 +384,155 @@ def test_simulator_execution_preserves_engine_execution_id() -> None:
     result = simulator.execute(request)
 
     assert result.execution_id == request.execution_id
+
+
+def test_simulator_stops_after_intermediate_step_failure() -> None:
+    """Verify that later steps do not execute after a step failure."""
+
+    # pylint: disable-next=too-few-public-methods
+    class FailingOnSecondStepExecutor(RecordingStepExecutor):
+        """Fail on the second step and record attempted execution."""
+
+        def execute_step(
+            self,
+            scenario: SimulationScenario,
+            step: SimulationStep,
+            request: SimulationRequest,
+            step_seed: int,
+        ) -> Mapping[str, Any]:
+            """Execute the first step and fail on the second."""
+            if step.step_id == "step-002":
+                self.executed_steps.append(step.step_id)
+                raise RuntimeError("Second step failed.")
+
+            return super().execute_step(
+                scenario,
+                step,
+                request,
+                step_seed,
+            )
+
+    scenario = create_three_step_scenario()
+    executor = FailingOnSecondStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    with pytest.raises(RuntimeError, match="Second step failed."):
+        simulator.simulate(create_request(scenario="scenario-three-steps"))
+
+    assert executor.executed_steps == ["step-001", "step-002"]
+    assert simulator.state == SimulationState.FAILED
+
+
+def test_simulator_transitions_to_failed_when_scenario_is_missing() -> None:
+    """Verify that a missing scenario fails the simulation lifecycle."""
+    scenario = create_scenario()
+    executor = RecordingStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    with pytest.raises(KeyError, match="Scenario not found"):
+        simulator.simulate(create_request(scenario="missing-scenario"))
+
+    assert simulator.state == SimulationState.FAILED
+    assert not executor.executed_steps
+
+
+def test_simulator_can_execute_again_after_failure() -> None:
+    """Verify that a failed simulator instance can execute a new request."""
+
+    # pylint: disable-next=too-few-public-methods
+    class FailOnceExecutor(RecordingStepExecutor):
+        """Fail on the first attempt and succeed on subsequent attempts."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.should_fail = True
+
+        def execute_step(
+            self,
+            scenario: SimulationScenario,
+            step: SimulationStep,
+            request: SimulationRequest,
+            step_seed: int,
+        ) -> Mapping[str, Any]:
+            """Fail once, then delegate to the recording executor."""
+            if self.should_fail:
+                self.should_fail = False
+                self.executed_steps.append(step.step_id)
+                raise RuntimeError("Temporary execution failure.")
+
+            return super().execute_step(
+                scenario,
+                step,
+                request,
+                step_seed,
+            )
+
+    scenario = create_scenario()
+    executor = FailOnceExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    with pytest.raises(RuntimeError, match="Temporary execution failure."):
+        simulator.simulate(create_request())
+
+    assert simulator.state is SimulationState.FAILED
+
+    result = simulator.simulate(create_request())
+
+    assert result.scenario == scenario.scenario_id
+    assert simulator.state.name == "COMPLETED"
+    assert executor.executed_steps == [
+        "step-001",
+        "step-001",
+        "step-002",
+    ]
+
+
+def test_simulator_returns_failed_engine_result_on_step_error() -> None:
+    """Verify that step failures become failed ENGINE execution results."""
+
+    # pylint: disable-next=too-few-public-methods
+    class FailingStepExecutor:
+        """Always fail when a simulation step executes."""
+
+        def execute_step(
+            self,
+            scenario: SimulationScenario,
+            step: SimulationStep,
+            request: SimulationRequest,
+            step_seed: int,
+        ) -> Mapping[str, Any]:
+            """Raise a controlled simulation execution error."""
+            del scenario, step, request, step_seed
+            raise RuntimeError("MART simulation failed.")
+
+    scenario = create_scenario()
+    registry = SimulationScenarioRegistry()
+    registry.register(scenario)
+
+    simulator = Simulator(
+        registry=registry,
+        step_executor=FailingStepExecutor(),
+    )
+
+    request = ExecutionRequest(
+        component=ComponentName.MART,
+        operation="simulate",
+        payload={
+            "scenario": "scenario-001",
+            "target": "test-target",
+            "parameters": {},
+        },
+        metadata=new_contract_metadata("failed-engine-test"),
+        deterministic=True,
+        seed=17,
+    )
+
+    result = simulator.execute(request)
+
+    assert result.execution_id == request.execution_id
+    assert result.component == ComponentName.MART
+    assert result.status == ExecutionStatus.FAILED
+    assert result.error is not None
+    assert result.error["type"] == "RuntimeError"
+    assert result.error["message"] == "MART simulation failed."
+    assert simulator.state == SimulationState.FAILED

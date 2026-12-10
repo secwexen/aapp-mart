@@ -24,7 +24,7 @@ def test_version_argument(capsys: pytest.CaptureFixture[str]) -> None:
     captured = capsys.readouterr()
 
     assert result == 0
-    assert captured.out.strip() == "0.0.2"
+    assert captured.out.strip() == "0.0.3"
 
 
 def test_default_execution_displays_help(
@@ -101,5 +101,5 @@ def test_version_takes_precedence_over_config_check(
     captured = capsys.readouterr()
 
     assert result == 0
-    assert captured.out.strip() == "0.0.2"
+    assert captured.out.strip() == "0.0.3"
     assert "Configuration is valid." not in captured.out

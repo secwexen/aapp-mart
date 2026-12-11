@@ -7,7 +7,9 @@ import pytest
 from aapp_mart.engine.contracts import SimulationRequest, new_contract_metadata
 from aapp_mart.mart.behavior import AgentBehaviorResult, AgentContext
 from aapp_mart.mart.state import AgentState
+from aapp_mart.simulation.registry import SimulationScenarioRegistry
 from aapp_mart.simulation.scenario import SimulationScenario
+from aapp_mart.simulation.simulator import Simulator
 from aapp_mart.simulation.step import SimulationStep
 from aapp_mart.workflows.simulation import SimulationWorkflow
 
@@ -95,6 +97,46 @@ def create_scenario(
 
 class TestSimulationWorkflow:
     """Test SimulationWorkflow behavior."""
+
+    def test_simulator_validates_all_steps_before_execution(self) -> None:
+        """Reject invalid scenarios before executing any agent."""
+        recon = RecordingAgent("recon")
+        workflow = SimulationWorkflow(
+            agents={"recon": recon},
+        )
+
+        scenario = SimulationScenario(
+            scenario_id="test-scenario",
+            name="Invalid Scenario",
+            steps=(
+                SimulationStep(
+                    step_id="step-1",
+                    name="Valid Step",
+                    action="recon",
+                ),
+                SimulationStep(
+                    step_id="step-2",
+                    name="Invalid Step",
+                    action="unknown_agent",
+                ),
+            ),
+        )
+
+        registry = SimulationScenarioRegistry()
+        registry.register(scenario)
+
+        simulator = Simulator(
+            registry=registry,
+            step_executor=workflow,
+        )
+
+        with pytest.raises(
+            ValueError,
+            match="Agent 'unknown_agent' is not registered",
+        ):
+            simulator.simulate(create_request())
+
+        assert not recon.contexts
 
     def test_initialization_requires_agents(self) -> None:
         """Reject an empty agent registry."""

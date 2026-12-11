@@ -130,10 +130,10 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       usage.md
 │   │       
 │   ├───legal
-│   │       ethics.md
+│   │       ETHICS.md
 │   │       licensing.md
-│   │       privacy-policy.md
-│   │       terms-of-service.md
+│   │       PRIVACY-POLICY.md
+│   │       TERMS-OF-SERVICE.md
 │   │       
 │   ├───product
 │   │       community.md
@@ -243,7 +243,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │           risk.py
 │       │           simulate.py
 │       │           __init__.py
-│       │       
+│       │           
 │       ├───config
 │       │       settings.py
 │       │       __init__.py
@@ -413,6 +413,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       
     ├───api
     │       test_api.py
+    │       test_app.py
     │       test_attack_graph_routes.py
     │       test_prediction_routes.py
     │       test_reports_routes.py

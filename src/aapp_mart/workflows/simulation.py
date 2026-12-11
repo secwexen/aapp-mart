@@ -12,7 +12,7 @@ from aapp_mart.simulation.step import SimulationStep
 from aapp_mart.workflows.base import BaseWorkflow
 
 
-class SimulationWorkflow(BaseWorkflow):  # pylint: disable=too-few-public-methods
+class SimulationWorkflow(BaseWorkflow):
     """Execute simulation steps through MART agent coordination."""
 
     def __init__(
@@ -31,6 +31,23 @@ class SimulationWorkflow(BaseWorkflow):  # pylint: disable=too-few-public-method
                 raise ValueError("Registered agent ID does not match its key.")
 
         self._agents = dict(agents)
+
+    def validate_scenario(
+        self,
+        scenario: SimulationScenario,
+        steps: tuple[SimulationStep, ...],
+    ) -> None:
+        """Validate all scenario actions before executing any step."""
+        del scenario
+
+        for step in steps:
+            agent_id = step.action.strip()
+
+            if not agent_id:
+                raise ValueError(f"Simulation step '{step.step_id}' has no action.")
+
+            if agent_id not in self._agents:
+                raise ValueError(f"Agent '{agent_id}' is not registered.")
 
     def execute_step(
         self,

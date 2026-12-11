@@ -1,13 +1,11 @@
 """Simulation step definitions."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any
 
-
-def _create_parameters() -> dict[str, Any]:
-    """Create an empty parameters dictionary."""
-    return {}
+from aapp_mart.simulation.validation import create_parameters, validate_parameters, validate_string
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,19 +17,37 @@ class SimulationStep:
     description: str = ""
     action: str = ""
     parameters: Mapping[str, Any] = field(
-        default_factory=_create_parameters,
+        default_factory=create_parameters,
     )
 
     def __post_init__(self) -> None:
         """Validate and protect simulation step data."""
-        if not self.step_id.strip():
-            raise ValueError("Step ID cannot be empty.")
+        validate_string(
+            self.step_id,
+            "Step ID",
+            allow_empty=False,
+        )
+        validate_string(
+            self.name,
+            "Step name",
+            allow_empty=False,
+        )
+        validate_string(
+            self.description,
+            "Step description",
+        )
+        validate_string(
+            self.action,
+            "Step action",
+        )
 
-        if not self.name.strip():
-            raise ValueError("Step name cannot be empty.")
+        parameters = validate_parameters(
+            self.parameters,
+            "Step parameters",
+        )
 
         object.__setattr__(
             self,
             "parameters",
-            MappingProxyType(dict(self.parameters)),
+            MappingProxyType(dict(parameters)),
         )

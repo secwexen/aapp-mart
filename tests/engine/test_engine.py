@@ -652,6 +652,14 @@ class MockMARTStepExecutor:
 
     # pylint: disable=too-few-public-methods
 
+    def validate_scenario(
+        self,
+        scenario: SimulationScenario,
+        steps: tuple[SimulationStep, ...],
+    ) -> None:
+        """Validate scenario input for ENGINE integration tests."""
+        return None
+
     def execute_step(
         self,
         scenario: SimulationScenario,

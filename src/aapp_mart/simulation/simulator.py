@@ -21,8 +21,16 @@ from aapp_mart.simulation.state import SimulationState
 from aapp_mart.simulation.step import SimulationStep
 
 
-class SimulationStepExecutor(Protocol):  # pylint: disable=too-few-public-methods
+class SimulationStepExecutor(Protocol):
     """Define the interface for executing simulation steps."""
+
+    def validate_scenario(
+        self,
+        scenario: SimulationScenario,
+        steps: tuple[SimulationStep, ...],
+    ) -> None:
+        """Validate all scenario steps before execution."""
+        ...
 
     def execute_step(
         self,
@@ -72,6 +80,11 @@ class Simulator(MARTInterface):
         if len(step_ids) != len(set(step_ids)):
             raise ValueError("Duplicate simulation step IDs.")
 
+        self._step_executor.validate_scenario(
+            scenario,
+            steps,
+        )
+
     def _execute_steps(
         self,
         scenario: SimulationScenario,
@@ -79,8 +92,6 @@ class Simulator(MARTInterface):
         request: SimulationRequest,
     ) -> tuple[Mapping[str, Any], ...]:
         """Execute scenario steps and collect actual events."""
-        self.validate_scenario(scenario, steps)
-
         events: list[Mapping[str, Any]] = []
 
         if request.deterministic:

@@ -1,6 +1,7 @@
 """Tests for the simulation execution module."""
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import pytest
 
@@ -26,6 +27,14 @@ class RecordingStepExecutor:  # pylint: disable=too-few-public-methods
         self.executed_steps: list[str] = []
         self.received_requests: list[SimulationRequest] = []
         self.received_seeds: list[int] = []
+
+    def validate_scenario(
+        self,
+        scenario: SimulationScenario,
+        steps: tuple[SimulationStep, ...],
+    ) -> None:
+        """Accept scenarios in executor-focused tests."""
+        del scenario, steps
 
     def execute_step(
         self,
@@ -189,7 +198,6 @@ def test_simulator_passes_request_to_executor() -> None:
 
     assert len(executor.received_requests) == 2
     assert all(received is request for received in executor.received_requests)
-
     assert all(received.target == "test-target" for received in executor.received_requests)
     assert all(received.parameters == {"environment": "test"} for received in executor.received_requests)
 
@@ -256,6 +264,14 @@ def test_simulator_transitions_to_failed_state() -> None:
     # pylint: disable-next=too-few-public-methods
     class FailingStepExecutor:
         """Raise an error when a simulation step executes."""
+
+        def validate_scenario(
+            self,
+            scenario: SimulationScenario,
+            steps: tuple[SimulationStep, ...],
+        ) -> None:
+            """Accept scenarios before simulating execution failure."""
+            del scenario, steps
 
         def execute_step(
             self,
@@ -493,6 +509,14 @@ def test_simulator_returns_failed_engine_result_on_step_error() -> None:
     # pylint: disable-next=too-few-public-methods
     class FailingStepExecutor:
         """Always fail when a simulation step executes."""
+
+        def validate_scenario(
+            self,
+            scenario: SimulationScenario,
+            steps: tuple[SimulationStep, ...],
+        ) -> None:
+            """Accept scenarios before simulating execution failure."""
+            del scenario, steps
 
         def execute_step(
             self,

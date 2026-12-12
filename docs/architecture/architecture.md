@@ -98,12 +98,15 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │       risk-model.md
 │   │       
 │   ├───architecture
-│   │       architecture.md
-│   │       components.md
-│   │       design.md
-│   │       modules.md
-│   │       system-overview.md
-│   │       threat-model.md
+│   │   │   architecture.md
+│   │   │   components.md
+│   │   │   design.md
+│   │   │   modules.md
+│   │   │   system-overview.md
+│   │   │   threat-model.md
+│   │   │   
+│   │   └───decisions
+│   │           README.md
 │   │       
 │   ├───concepts
 │   │       agents.md
@@ -138,6 +141,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   ├───product
 │   │       community.md
 │   │       differentiators.md
+│   │       editions.md
 │   │       examples.md
 │   │       features.md
 │   │       overview.md

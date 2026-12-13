@@ -2,7 +2,7 @@
 
 ## About
 
-AAPP-MART is an open-source cybersecurity project designed to support attack path prediction, adversary emulation, and security validation through a modular execution architecture.
+AAPP-MART is a cybersecurity project designed to support attack path prediction, adversary emulation, and security validation through a modular execution architecture.
 
 The Community Edition provides an independent foundation for experimentation, development, and security research.
 

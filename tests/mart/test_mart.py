@@ -502,6 +502,49 @@ def test_coordinator_stops_after_agent_failure() -> None:
     assert not second_agent.executed_contexts
 
 
+@pytest.mark.parametrize(
+    "state",
+    [
+        AgentState.IDLE,
+        AgentState.READY,
+        AgentState.RUNNING,
+        AgentState.FAILED,
+        AgentState.DISABLED,
+    ],
+)
+def test_coordinator_stops_after_non_completed_agent_result(
+    state: AgentState,
+) -> None:
+    """Verify that later agents do not execute after an unsuccessful result."""
+    first_agent = MockAgent(
+        agent_id="agent-001",
+        result=create_result(
+            agent_id="agent-001",
+            state=state,
+        ),
+    )
+    second_agent = MockAgent("agent-002")
+
+    coordinator = MARTCoordinator(
+        agents={
+            "agent-001": first_agent,
+            "agent-002": second_agent,
+        },
+        strategy=create_strategy(
+            create_strategy_step("agent-001", 0),
+            create_strategy_step("agent-002", 1),
+        ),
+    )
+
+    result = coordinator.execute()
+
+    assert result.succeeded is False
+    assert len(result.results) == 1
+    assert result.results[0].state == state
+    assert len(first_agent.executed_contexts) == 1
+    assert not second_agent.executed_contexts
+
+
 # ---------------------------------------------------------------------------
 # CoordinationResult tests
 # ---------------------------------------------------------------------------

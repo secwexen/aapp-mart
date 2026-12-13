@@ -10,6 +10,7 @@ from aapp_mart.mart.state import AgentState
 from aapp_mart.simulation.registry import SimulationScenarioRegistry
 from aapp_mart.simulation.scenario import SimulationScenario
 from aapp_mart.simulation.simulator import Simulator
+from aapp_mart.simulation.state import SimulationState
 from aapp_mart.simulation.step import SimulationStep
 from aapp_mart.workflows.simulation import SimulationWorkflow
 
@@ -23,11 +24,13 @@ class RecordingAgent:
         *,
         state: AgentState = AgentState.IDLE,
         fail: bool = False,
+        result_state: AgentState = AgentState.COMPLETED,
     ) -> None:
         """Initialize the recording agent."""
         self._agent_id = agent_id
         self._state = state
         self._fail = fail
+        self._result_state = result_state
         self.contexts: list[AgentContext] = []
 
     @property
@@ -48,7 +51,7 @@ class RecordingAgent:
             self._state = AgentState.FAILED
             raise RuntimeError("Agent execution failed.")
 
-        self._state = AgentState.COMPLETED
+        self._state = self._result_state
 
         return AgentBehaviorResult(
             agent_id=self._agent_id,
@@ -352,6 +355,49 @@ class TestSimulationWorkflow:
             )
 
         assert agent.state is AgentState.FAILED
+
+    def test_simulator_propagates_non_completed_agent_result(self) -> None:
+        """Stop simulation when an agent returns a failed result."""
+        agent = RecordingAgent(
+            "recon",
+            result_state=AgentState.FAILED,
+        )
+        workflow = SimulationWorkflow(agents={"recon": agent})
+
+        scenario = SimulationScenario(
+            scenario_id="test-scenario",
+            name="Failed Agent Scenario",
+            steps=(
+                SimulationStep(
+                    step_id="step-1",
+                    name="Failed Step",
+                    action="recon",
+                ),
+                SimulationStep(
+                    step_id="step-2",
+                    name="Must Not Execute",
+                    action="recon",
+                ),
+            ),
+        )
+
+        registry = SimulationScenarioRegistry()
+        registry.register(scenario)
+
+        simulator = Simulator(
+            registry=registry,
+            step_executor=workflow,
+        )
+
+        with pytest.raises(
+            RuntimeError,
+            match="did not complete successfully",
+        ):
+            simulator.simulate(create_request())
+
+        assert agent.state is AgentState.FAILED
+        assert len(agent.contexts) == 1
+        assert simulator.state is SimulationState.FAILED
 
     def test_execute_step_uses_scenario_and_target_context(self) -> None:
         """Pass scenario and target information to the agent."""

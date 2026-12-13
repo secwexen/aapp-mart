@@ -80,3 +80,50 @@ def test_list_scenarios_returns_empty_tuple() -> None:
     registry = SimulationScenarioRegistry()
 
     assert not registry.list_scenarios()
+
+def test_register_invalid_scenario_raises_type_error() -> None:
+    """Test that invalid scenario objects are rejected."""
+    registry = SimulationScenarioRegistry()
+
+    with pytest.raises(
+        TypeError,
+        match="Scenario must be a SimulationScenario instance",
+    ):
+        registry.register("invalid-scenario")
+
+
+def test_register_different_scenario_with_duplicate_id_raises_error() -> None:
+    """Test that different scenarios with the same ID are rejected."""
+    registry = SimulationScenarioRegistry()
+
+    first = create_scenario(
+        scenario_id="scenario-001",
+        name="First Scenario",
+    )
+    second = create_scenario(
+        scenario_id="scenario-001",
+        name="Second Scenario",
+    )
+
+    registry.register(first)
+
+    with pytest.raises(
+        ValueError,
+        match="Scenario already registered",
+    ):
+        registry.register(second)
+
+    assert registry.get("scenario-001") is first
+
+
+def test_list_scenarios_does_not_expose_internal_storage() -> None:
+    """Test that returned scenario collections cannot modify the registry."""
+    registry = SimulationScenarioRegistry()
+    scenario = create_scenario()
+
+    registry.register(scenario)
+
+    scenarios = registry.list_scenarios()
+
+    assert isinstance(scenarios, tuple)
+    assert scenarios == (scenario,)

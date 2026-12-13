@@ -11,8 +11,6 @@ from aapp_mart.mart.state import AgentState
 class BaseAgent(ABC):
     """Provide the common lifecycle for MART agents."""
 
-    __test__ = False
-
     def __init__(self, agent_id: str) -> None:
         """Initialize an agent with a unique identifier."""
         if not agent_id.strip():

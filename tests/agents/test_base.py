@@ -12,6 +12,8 @@ from aapp_mart.mart.state import AgentState
 class TestAgent(BaseAgent):
     """Concrete agent implementation for testing."""
 
+    __test__ = False
+
     def __init__(
         self,
         agent_id: str = "test-agent",

@@ -9,12 +9,17 @@ class SimulationScenarioRegistry:
     def __init__(self) -> None:
         self._scenarios: dict[str, SimulationScenario] = {}
 
-    def register(self, scenario: SimulationScenario) -> None:
+    def register(self, scenario: object) -> None:
         """Register a simulation scenario."""
-        if scenario.scenario_id in self._scenarios:
-            raise ValueError(f"Scenario already registered: {scenario.scenario_id}")
+        if not isinstance(scenario, SimulationScenario):
+            raise TypeError("Scenario must be a SimulationScenario instance.")
 
-        self._scenarios[scenario.scenario_id] = scenario
+        scenario_id = scenario.scenario_id
+
+        if scenario_id in self._scenarios:
+            raise ValueError(f"Scenario already registered: {scenario_id}")
+
+        self._scenarios[scenario_id] = scenario
 
     def get(self, scenario_id: str) -> SimulationScenario:
         """Return a registered scenario by its identifier."""

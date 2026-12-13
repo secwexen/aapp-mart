@@ -4,9 +4,11 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from aapp_mart.mart.behavior import AgentBehavior, AgentBehaviorResult, AgentContext
+from aapp_mart.mart.state import AgentState
 from aapp_mart.mart.strategy import ExecutionStrategy
 
 
+# pylint: disable=too-few-public-methods
 @dataclass(frozen=True, slots=True)
 class CoordinationResult:
     """Represent the results of a coordinated execution."""
@@ -16,7 +18,7 @@ class CoordinationResult:
     @property
     def succeeded(self) -> bool:
         """Return whether all agent executions completed."""
-        return all(result.state.value == "completed" for result in self.results)
+        return all(result.state is AgentState.COMPLETED for result in self.results)
 
 
 class MARTCoordinator:
@@ -51,7 +53,7 @@ class MARTCoordinator:
             if agent is None:
                 raise ValueError(f"Agent '{step.agent_id}' is not registered.")
 
-            if agent.state.value == "disabled":
+            if agent.state is AgentState.DISABLED:
                 raise ValueError(f"Agent '{step.agent_id}' is disabled.")
 
             context: AgentContext = step.context
@@ -61,5 +63,8 @@ class MARTCoordinator:
                 raise ValueError("Agent result ID does not match strategy step.")
 
             results.append(result)
+
+            if result.state is not AgentState.COMPLETED:
+                break
 
         return CoordinationResult(results=tuple(results))

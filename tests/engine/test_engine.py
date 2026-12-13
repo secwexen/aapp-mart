@@ -1,5 +1,7 @@
 """Integration tests for the AAPP-MART core execution engine."""
 
+# pylint: disable=too-many-lines
+
 from typing import Any, Mapping
 from uuid import UUID
 
@@ -22,10 +24,13 @@ from aapp_mart.engine.exceptions import ComponentNotRegisteredError, ExecutionEr
 from aapp_mart.engine.orchestration import AAPPMartOrchestrator
 from aapp_mart.engine.pipeline import ExecutionPipeline
 from aapp_mart.events import Event, EventPublisher, EventType
+from aapp_mart.mart.behavior import AgentBehaviorResult, AgentContext
+from aapp_mart.mart.state import AgentState
 from aapp_mart.simulation.registry import SimulationScenarioRegistry
 from aapp_mart.simulation.scenario import SimulationScenario
 from aapp_mart.simulation.simulator import Simulator
 from aapp_mart.simulation.step import SimulationStep
+from aapp_mart.workflows.simulation import SimulationWorkflow
 
 
 class SuccessfulComponent:
@@ -40,7 +45,6 @@ class SuccessfulComponent:
         request: ExecutionRequest,
     ) -> ExecutionResult:
         """Return a successful execution result."""
-
         return ExecutionResult(
             execution_id=request.execution_id,
             component=self.component_name,
@@ -62,7 +66,6 @@ class FailingComponent:
         request: ExecutionRequest,
     ) -> ExecutionResult:
         """Simulate an execution failure."""
-
         raise RuntimeError("Simulated component failure")
 
 
@@ -78,7 +81,6 @@ class MismatchedComponent:
         request: ExecutionRequest,
     ) -> ExecutionResult:
         """Return a result with a different execution ID."""
-
         return ExecutionResult(
             execution_id=UUID(int=request.execution_id.int ^ 1),
             component=self.component_name,
@@ -100,7 +102,6 @@ class PendingComponent:
         request: ExecutionRequest,
     ) -> ExecutionResult:
         """Return an invalid pending result."""
-
         return ExecutionResult(
             execution_id=request.execution_id,
             component=self.component_name,
@@ -120,7 +121,6 @@ class CancelledComponent:
         request: ExecutionRequest,
     ) -> ExecutionResult:
         """Return a cancelled execution result."""
-
         return ExecutionResult(
             execution_id=request.execution_id,
             component=self.component_name,
@@ -134,7 +134,6 @@ def create_request(
     component: ComponentName = ComponentName.AAPP,
 ) -> ExecutionRequest:
     """Create a valid execution request for testing."""
-
     return ExecutionRequest(
         component=component,
         operation="test_execution",
@@ -148,7 +147,6 @@ def create_request(
 @pytest.fixture(name="pipeline")
 def _pipeline_fixture() -> ExecutionPipeline:
     """Provide a fresh execution pipeline."""
-
     return ExecutionPipeline()
 
 
@@ -161,7 +159,6 @@ def test_register_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify that a component can be registered."""
-
     pipeline.register_component(SuccessfulComponent())
 
     assert ComponentName.AAPP in pipeline.registered_components
@@ -171,7 +168,6 @@ def test_register_duplicate_component_fails(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify duplicate registration is rejected."""
-
     pipeline.register_component(SuccessfulComponent())
 
     with pytest.raises(
@@ -185,7 +181,6 @@ def test_replace_registered_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify explicit component replacement works."""
-
     pipeline.register_component(SuccessfulComponent())
 
     pipeline.register_component(
@@ -200,7 +195,6 @@ def test_unregister_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify a registered component can be removed."""
-
     pipeline.register_component(SuccessfulComponent())
 
     removed = pipeline.unregister_component(
@@ -215,7 +209,6 @@ def test_unregister_missing_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify removing an unknown component returns false."""
-
     removed = pipeline.unregister_component(
         ComponentName.AAPP,
     )
@@ -232,7 +225,6 @@ def test_submit_successful_execution(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify the pipeline executes a registered component."""
-
     pipeline.register_component(SuccessfulComponent())
 
     request = create_request()
@@ -248,7 +240,6 @@ def test_submit_unregistered_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify submitting an unknown component raises an error."""
-
     request = create_request(ComponentName.MART)
 
     with pytest.raises(ComponentNotRegisteredError):
@@ -259,7 +250,6 @@ def test_component_exception_returns_failed_result(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify component exceptions are normalized."""
-
     pipeline.register_component(FailingComponent())
 
     request = create_request(ComponentName.MART)
@@ -276,7 +266,6 @@ def test_mismatched_execution_id_returns_failed_result(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify mismatched execution IDs are rejected."""
-
     pipeline.register_component(MismatchedComponent())
 
     request = create_request()
@@ -292,7 +281,6 @@ def test_non_terminal_result_returns_failed_result(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify components cannot return unfinished execution results."""
-
     pipeline.register_component(PendingComponent())
 
     request = create_request()
@@ -307,7 +295,6 @@ def test_duplicate_execution_id_is_rejected(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify an execution ID cannot be submitted twice."""
-
     pipeline.register_component(SuccessfulComponent())
 
     request = create_request()
@@ -331,7 +318,6 @@ def test_execution_state_after_success(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify the lifecycle reaches the succeeded state."""
-
     pipeline.register_component(SuccessfulComponent())
 
     request = create_request()
@@ -344,7 +330,6 @@ def test_execution_state_history(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify execution lifecycle transitions are recorded."""
-
     pipeline.register_component(SuccessfulComponent())
 
     request = create_request()
@@ -363,7 +348,6 @@ def test_failed_execution_state(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify failed executions reach the failed state."""
-
     pipeline.register_component(FailingComponent())
 
     request = create_request(ComponentName.MART)
@@ -381,18 +365,18 @@ def test_pipeline_publishes_successful_lifecycle_events(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify successful execution lifecycle events."""
-
     received: list[Event] = []
     observed_states: list[ExecutionStatus] = []
     request = create_request()
 
     def record_event(event: Event) -> None:
         """Record events and observe the submission state."""
-
         received.append(event)
 
         if event.event_type == EventType.EXECUTION_SUBMITTED:
-            observed_states.append(pipeline.get_state(request.execution_id))
+            observed_states.append(
+                pipeline.get_state(request.execution_id),
+            )
 
     pipeline.event_publisher.subscribe(record_event)
     pipeline.register_component(SuccessfulComponent())
@@ -416,7 +400,6 @@ def test_pipeline_publishes_failed_lifecycle_events(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify failed execution lifecycle events."""
-
     received: list[Event] = []
     request = create_request(ComponentName.MART)
 
@@ -440,7 +423,6 @@ def test_pipeline_publishes_cancelled_lifecycle_events(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify cancelled execution lifecycle events."""
-
     received: list[Event] = []
     request = create_request()
 
@@ -462,13 +444,11 @@ def test_pipeline_publishes_cancelled_lifecycle_events(
 
 def test_subscriber_failure_does_not_interrupt_pipeline() -> None:
     """Verify subscriber failures do not interrupt execution."""
-
     publisher = EventPublisher()
     received: list[Event] = []
 
     def failing_subscriber(_event: Event) -> None:
         """Simulate a failing event subscriber."""
-
         raise RuntimeError("Observer unavailable")
 
     publisher.subscribe(failing_subscriber)
@@ -501,7 +481,6 @@ class MockAAPPBackend:
 
     def __init__(self) -> None:
         """Initialize the backend and its seed recording."""
-
         self.received_seeds: list[int | None] = []
 
     def predict(
@@ -510,7 +489,6 @@ class MockAAPPBackend:
         mode: PredictionMode,
     ) -> PredictionResult:
         """Return a controlled prediction result."""
-
         self.received_seeds.append(request.seed)
 
         return PredictionResult(
@@ -530,7 +508,6 @@ class MockAAPPBackend:
 
 def create_aapp_request() -> ExecutionRequest:
     """Create a valid AAPP prediction execution request."""
-
     return ExecutionRequest(
         component=ComponentName.AAPP,
         operation="predict",
@@ -554,7 +531,6 @@ def test_register_aapp_prediction_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Register the AAPP prediction component in ENGINE."""
-
     prediction = Prediction(
         predictor=Predictor(backend=MockAAPPBackend()),
     )
@@ -568,7 +544,6 @@ def test_engine_executes_aapp_prediction(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Execute an AAPP prediction through ENGINE."""
-
     prediction = Prediction(
         predictor=Predictor(backend=MockAAPPBackend()),
     )
@@ -590,7 +565,6 @@ def test_engine_handles_aapp_prediction_failure(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Normalize AAPP prediction backend failures through ENGINE."""
-
     prediction = Prediction()
     pipeline.register_component(prediction)
 
@@ -609,7 +583,6 @@ def test_engine_tracks_aapp_prediction_lifecycle(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Track AAPP prediction execution lifecycle."""
-
     prediction = Prediction(
         predictor=Predictor(backend=MockAAPPBackend()),
     )
@@ -647,6 +620,41 @@ def test_engine_tracks_aapp_prediction_lifecycle(
 # ---------------------------------------------------------------------------
 
 
+class FailedMARTAgent:
+    """Provide an agent that returns a failed result."""
+
+    # pylint: disable=too-few-public-methods
+
+    def __init__(self, agent_id: str) -> None:
+        """Initialize the failed agent."""
+        self._agent_id = agent_id
+        self._state = AgentState.IDLE
+
+    @property
+    def agent_id(self) -> str:
+        """Return the agent identifier."""
+        return self._agent_id
+
+    @property
+    def state(self) -> AgentState:
+        """Return the agent state."""
+        return self._state
+
+    def execute(
+        self,
+        context: AgentContext,
+    ) -> AgentBehaviorResult:
+        """Return a failed result without raising an exception."""
+        del context
+        self._state = AgentState.FAILED
+
+        return AgentBehaviorResult(
+            agent_id=self._agent_id,
+            state=AgentState.FAILED,
+            output={"reason": "Simulated agent failure"},
+        )
+
+
 class MockMARTStepExecutor:
     """Provide controlled simulation events for ENGINE integration tests."""
 
@@ -658,7 +666,7 @@ class MockMARTStepExecutor:
         steps: tuple[SimulationStep, ...],
     ) -> None:
         """Validate scenario input for ENGINE integration tests."""
-        return None
+        del scenario, steps
 
     def execute_step(
         self,
@@ -668,7 +676,6 @@ class MockMARTStepExecutor:
         step_seed: int,
     ) -> Mapping[str, Any]:
         """Return a controlled simulation event."""
-
         return {
             "scenario_id": scenario.scenario_id,
             "step_id": step.step_id,
@@ -682,7 +689,6 @@ class MockMARTStepExecutor:
 
 def create_mart_scenario() -> SimulationScenario:
     """Create a MART scenario for ENGINE integration tests."""
-
     return SimulationScenario(
         scenario_id="scenario-001",
         name="MART Integration Scenario",
@@ -703,7 +709,6 @@ def create_mart_scenario() -> SimulationScenario:
 
 def create_mart_request() -> ExecutionRequest:
     """Create a valid MART simulation execution request."""
-
     return ExecutionRequest(
         component=ComponentName.MART,
         operation="simulate",
@@ -723,7 +728,6 @@ def create_mart_request() -> ExecutionRequest:
 
 def create_mart_simulator() -> Simulator:
     """Create a MART simulator with a registered scenario."""
-
     registry = SimulationScenarioRegistry()
     registry.register(create_mart_scenario())
 
@@ -737,7 +741,6 @@ def test_register_mart_simulation_component(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Register the MART simulation component in ENGINE."""
-
     simulator = create_mart_simulator()
     pipeline.register_component(simulator)
 
@@ -748,7 +751,6 @@ def test_engine_executes_mart_simulation(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Execute a MART simulation through ENGINE."""
-
     simulator = create_mart_simulator()
     pipeline.register_component(simulator)
 
@@ -768,7 +770,6 @@ def test_engine_handles_mart_simulation_failure(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Normalize MART simulation failures through ENGINE."""
-
     simulator = Simulator(
         registry=SimulationScenarioRegistry(),
         step_executor=MockMARTStepExecutor(),
@@ -787,11 +788,49 @@ def test_engine_handles_mart_simulation_failure(
     assert pipeline.get_state(request.execution_id) is ExecutionStatus.FAILED
 
 
+def test_engine_propagates_failed_agent_result(
+    pipeline: ExecutionPipeline,
+) -> None:
+    """Propagate a failed agent result through MART and ENGINE."""
+    scenario = create_mart_scenario()
+
+    registry = SimulationScenarioRegistry()
+    registry.register(scenario)
+
+    failed_agent = FailedMARTAgent("discovery")
+    workflow = SimulationWorkflow(
+        agents={
+            "discovery": failed_agent,
+            "validation": FailedMARTAgent("validation"),
+        },
+    )
+
+    simulator = Simulator(
+        registry=registry,
+        step_executor=workflow,
+    )
+
+    pipeline.register_component(simulator)
+
+    request = create_mart_request()
+    result = pipeline.submit(request)
+
+    assert result.execution_id == request.execution_id
+    assert result.component is ComponentName.MART
+    assert result.status is ExecutionStatus.FAILED
+
+    assert result.error is not None
+    assert result.error["type"] == "RuntimeError"
+    assert result.error["message"] == "Agent 'discovery' did not complete successfully."
+
+    assert failed_agent.state is AgentState.FAILED
+    assert pipeline.get_state(request.execution_id) is ExecutionStatus.FAILED
+
+
 def test_engine_tracks_mart_simulation_lifecycle(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Track MART simulation execution lifecycle."""
-
     received: list[Event] = []
 
     pipeline.event_publisher.subscribe(received.append)
@@ -821,7 +860,6 @@ def test_engine_tracks_mart_simulation_lifecycle(
 
 def create_combined_request() -> ExecutionRequest:
     """Create a deterministic combined AAPP-MART execution request."""
-
     return ExecutionRequest(
         component=ComponentName.ENGINE,
         operation="predict_and_simulate",
@@ -856,7 +894,6 @@ def create_combined_pipeline(
     backend: MockAAPPBackend,
 ) -> ExecutionPipeline:
     """Create a fresh pipeline with the combined orchestrator."""
-
     prediction = Prediction(
         predictor=Predictor(backend=backend),
     )
@@ -876,7 +913,6 @@ def test_engine_executes_combined_aapp_mart_orchestration(
     pipeline: ExecutionPipeline,
 ) -> None:
     """Verify AAPP prediction flows into MART through ENGINE."""
-
     prediction = Prediction(
         predictor=Predictor(backend=MockAAPPBackend()),
     )
@@ -916,7 +952,6 @@ def test_engine_executes_combined_aapp_mart_orchestration(
 
 def test_combined_orchestration_is_deterministic() -> None:
     """Verify identical seeds produce identical AAPP and MART outputs."""
-
     first_backend = MockAAPPBackend()
     second_backend = MockAAPPBackend()
 

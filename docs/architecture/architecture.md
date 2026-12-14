@@ -115,6 +115,9 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   ├───contributing
 │   │       commit-convention.md
 │   │       
+│   ├───development
+│   │       setup.md
+│   │       
 │   ├───executive
 │   │       executive-summary.md
 │   │       positioning.md

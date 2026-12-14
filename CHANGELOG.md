@@ -78,3 +78,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 * Bump sigstore/cosign-installer from 4.1.3 to 4.1.4 by @dependabot[bot] in https://github.com/secwexen/aapp-mart/pull/238
 
 **Full Changelog**: https://github.com/secwexen/aapp-mart/compare/v0.0.2...v0.0.3
+
+# [v0.0.4] - 2026-12-14
+
+## Added
+
+- Expanded automated test coverage for MART simulation components.
+- Added tests for default offline simulation scenarios.
+- Added scenario validation tests covering invalid scenario structures and unsupported actions.
+- Added tests for scenario registration, duplicate detection, and lookup behavior.
+- Added execution failure and recovery test coverage.
+
+## Changed
+
+- Improved MART simulation execution lifecycle handling.
+- Strengthened scenario registration and management.
+- Standardized simulation error propagation across MART, Simulation Workflow, and ENGINE.
+- Improved validation of simulation scenarios before execution.
+- Improved handling of unsuccessful agent execution results.
+
+## Fixed
+
+- Prevented simulation workflows from continuing after unsuccessful agent execution.
+- Improved failure-state consistency across simulation components.
+- Ensured invalid scenarios are rejected before execution.
+- Improved handling of duplicate scenario registrations.
+
+**Full Changelog**: https://github.com/secwexen/aapp-mart/compare/v0.0.3...v0.0.4

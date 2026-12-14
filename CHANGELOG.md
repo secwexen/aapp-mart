@@ -4,9 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
-# [v0.0.1] - 2026-09-05
+## [v0.0.1] - 2026-09-05
 
-## Added
+### Added
 
 - Initial project architecture and core module documentation.
 - Initial AAPP, MART, and ENGINE architecture descriptions.
@@ -14,9 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Ethical-use, development, and testing documentation.
 - Initial standalone AAPP-MART demonstration.
 
-# [v0.0.2] - 2026-11-17
+## [v0.0.2] - 2026-11-17
 
-## Added
+### Added
 
 - Added core execution contracts and shared interfaces for AAPP, MART, and ENGINE.
 - Added unified execution request and response structures.
@@ -30,7 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Added lifecycle event coordination.
 - Added AAPP risk scoring.
 
-## What's Changed
+### What's Changed
 
 * Bump torch from 2.13.0 to 2.14.0 by @dependabot[bot] in https://github.com/secwexen/aapp-mart/pull/205
 * Update gunicorn requirement from >=26.1.0 to >=26.2.0 by @dependabot[bot] in https://github.com/secwexen/aapp-mart/pull/204
@@ -55,9 +55,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 **Full Changelog**: https://github.com/secwexen/aapp-mart/compare/v0.0.1...v0.0.2
 
-# [v0.0.3] - 2026-12-07
+## [v0.0.3] - 2026-12-07
 
-## Added
+### Added
 
 - Added local application configuration management.
 - Added configuration validation and error handling.
@@ -68,20 +68,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Added end-to-end integration tests for AAPP and MART workflows.
 - Added JSON execution reporting and report retrieval.
 
-## Changed
+### Changed
 
 - Integrated AAPP prediction and MART simulation workflows with centralized ENGINE orchestration.
 - Standardized execution result handling and API error responses.
 
-## What's Changed
+### What's Changed
 
 * Bump sigstore/cosign-installer from 4.1.3 to 4.1.4 by @dependabot[bot] in https://github.com/secwexen/aapp-mart/pull/238
 
 **Full Changelog**: https://github.com/secwexen/aapp-mart/compare/v0.0.2...v0.0.3
 
-# [v0.0.4] - 2026-12-14
+## [v0.0.4] - 2026-12-14
 
-## Added
+### Added
 
 - Expanded automated test coverage for MART simulation components.
 - Added tests for default offline simulation scenarios.
@@ -89,7 +89,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Added tests for scenario registration, duplicate detection, and lookup behavior.
 - Added execution failure and recovery test coverage.
 
-## Changed
+### Changed
 
 - Improved MART simulation execution lifecycle handling.
 - Strengthened scenario registration and management.
@@ -97,7 +97,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Improved validation of simulation scenarios before execution.
 - Improved handling of unsuccessful agent execution results.
 
-## Fixed
+### Fixed
 
 - Prevented simulation workflows from continuing after unsuccessful agent execution.
 - Improved failure-state consistency across simulation components.

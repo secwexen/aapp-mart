@@ -1,6 +1,7 @@
 """Tests for the simulation execution module."""
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -13,7 +14,9 @@ from aapp_mart.engine.contracts import (
     new_contract_metadata,
 )
 from aapp_mart.engine.utils import derive_seed
+from aapp_mart.simulation import result as simulation_result_module
 from aapp_mart.simulation.registry import SimulationScenarioRegistry
+from aapp_mart.simulation.result import SimulationResult
 from aapp_mart.simulation.scenario import SimulationScenario
 from aapp_mart.simulation.simulator import Simulator
 from aapp_mart.simulation.state import SimulationState
@@ -560,3 +563,134 @@ def test_simulator_returns_failed_engine_result_on_step_error() -> None:
     assert result.error["type"] == "RuntimeError"
     assert result.error["message"] == "MART simulation failed."
     assert simulator.state == SimulationState.FAILED
+
+
+def test_simulator_uses_random_seed_when_nondeterministic(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Use a generated base seed for nondeterministic simulations."""
+    executor = RecordingStepExecutor()
+    scenario = create_scenario()
+    simulator = create_simulator(scenario, executor)
+
+    def fixed_randbits(bits: int) -> int:
+        assert bits == 64
+        return 12345
+
+    monkeypatch.setattr(
+        "aapp_mart.simulation.simulator.randbits",
+        fixed_randbits,
+    )
+
+    request = replace(create_request(), deterministic=False)
+
+    result = simulator.simulate(request)
+
+    expected_seeds = [derive_seed(12345, f"{scenario.scenario_id}:{step.step_id}") for step in scenario.steps]
+
+    assert simulator.state == SimulationState.COMPLETED
+    assert executor.received_seeds == expected_seeds
+    assert len(result.events) == len(scenario.steps)
+
+
+@pytest.mark.parametrize(
+    ("component", "operation", "payload", "expected_message"),
+    [
+        (
+            ComponentName.AAPP,
+            "simulate",
+            {
+                "scenario": "scenario-001",
+                "target": "test-target",
+                "parameters": {},
+            },
+            "Execution request component must be MART.",
+        ),
+        (
+            ComponentName.MART,
+            "predict",
+            {
+                "scenario": "scenario-001",
+                "target": "test-target",
+                "parameters": {},
+            },
+            "Unsupported MART operation.",
+        ),
+        (
+            ComponentName.MART,
+            "simulate",
+            {
+                "scenario": 123,
+                "target": "test-target",
+                "parameters": {},
+            },
+            "MART simulation scenario must be a string.",
+        ),
+        (
+            ComponentName.MART,
+            "simulate",
+            {
+                "scenario": "scenario-001",
+                "target": None,
+                "parameters": {},
+            },
+            "MART simulation target must be a string.",
+        ),
+        (
+            ComponentName.MART,
+            "simulate",
+            {
+                "scenario": "scenario-001",
+                "target": "test-target",
+                "parameters": [],
+            },
+            "MART simulation parameters must be a mapping.",
+        ),
+    ],
+)
+def test_simulator_rejects_invalid_execution_requests(
+    component: ComponentName,
+    operation: str,
+    payload: dict[str, Any],
+    expected_message: str,
+) -> None:
+    """Reject invalid component, operation, and simulation payloads."""
+    scenario = create_scenario()
+    executor = RecordingStepExecutor()
+    simulator = create_simulator(scenario, executor)
+
+    request = ExecutionRequest(
+        component=component,
+        operation=operation,
+        payload=payload,
+        metadata=new_contract_metadata("invalid-request-test"),
+        deterministic=True,
+        seed=17,
+    )
+
+    result = simulator.execute(request)
+
+    assert result.status is ExecutionStatus.FAILED
+    assert result.component is ComponentName.MART
+    assert result.execution_id == request.execution_id
+    assert result.error is not None
+    assert result.error["type"] == "ValueError"
+    assert result.error["message"] == expected_message
+    assert simulator.state is SimulationState.PENDING
+    assert not executor.executed_steps
+
+
+def test_simulator_component_name_is_mart() -> None:
+    """Expose MART as the simulator component."""
+    simulator = create_simulator(
+        create_scenario(),
+        RecordingStepExecutor(),
+    )
+
+    assert simulator.component_name is ComponentName.MART
+
+
+def test_simulation_result_is_publicly_exported() -> None:
+    """Verify that SimulationResult is exposed by the result module."""
+    assert simulation_result_module.SimulationResult is SimulationResult
+    assert simulation_result_module.__all__ == ["SimulationResult"]

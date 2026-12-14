@@ -238,6 +238,26 @@ class TestSimulationWorkflow:
                 100,
             )
 
+    def test_validate_scenario_rejects_empty_action(self) -> None:
+        """Reject scenarios containing a step without an action."""
+        workflow = SimulationWorkflow(
+            agents={"recon": RecordingAgent("recon")},
+        )
+        scenario = create_scenario()
+        invalid_step = SimulationStep(
+            step_id="step-empty",
+            name="Empty Action",
+        )
+
+        with pytest.raises(
+            ValueError,
+            match="has no action",
+        ):
+            workflow.validate_scenario(
+                scenario,
+                (invalid_step,),
+            )
+
     def test_execute_step_rejects_unregistered_agent(self) -> None:
         """Reject an action that does not identify a registered agent."""
         workflow = SimulationWorkflow(

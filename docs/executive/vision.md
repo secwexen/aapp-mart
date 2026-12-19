@@ -40,7 +40,7 @@ By bringing these capabilities together, AAPP-MART aims to help practitioners mo
 
 ## Future Outlook
 
-AAPP-MART aims to evolve into a modular platform for attack-path analysis, risk assessment, and controlled adversarial simulation.
+AAPP-MART aims to evolve into a modular engine for attack-path analysis, risk assessment, and controlled adversarial simulation.
 
 Future development will focus on improving the accuracy, reliability, performance, and usability of its core components. Progress in these areas will be evaluated through implementation, testing, and documented results rather than assumed from architectural design alone.
 

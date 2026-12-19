@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-AAPP-MART is a modular cybersecurity platform designed to support AI-powered attack-path prediction, adversarial simulation, and security assessment workflows.
+AAPP-MART is a modular cybersecurity engine designed to support AI-powered attack-path prediction, adversarial simulation, and security assessment workflows.
 
 The architecture is organized around three primary components:
 
@@ -58,7 +58,7 @@ New predictors, simulation agents, assessment models, and reporting capabilities
 
 ## 3. High-Level Architecture
 
-The platform consists of three primary architectural layers.
+The engine consists of three primary architectural layers.
 
 ### 3.1 AAPP Layer
 
@@ -311,7 +311,7 @@ The architecture follows these boundaries:
 - Simulation results do not prove actual vulnerabilities or successful compromise.
 - Prediction and assessment outputs must not be interpreted as guaranteed real-world attack outcomes.
 
-The platform is intended to complement existing security testing, threat modeling, security validation, and risk assessment processes.
+The engine is intended to complement existing security testing, threat modeling, security validation, and risk assessment processes.
 
 It does not replace authorized penetration testing, vulnerability verification, or human security analysis.
 

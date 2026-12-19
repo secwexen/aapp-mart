@@ -76,4 +76,4 @@ AAPP-MART is designed as a controlled simulation engine. Safeguards include:
 - Deterministic execution boundaries
 - Configurable simulation modes (Prediction-Only vs Simulation)
 
-These constraints ensure that AAPP-MART remains a defensive validation platform rather than an offensive exploitation tool.
+These constraints ensure that AAPP-MART remains a defensive validation engine rather than an offensive exploitation tool.

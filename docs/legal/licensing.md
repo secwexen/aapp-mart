@@ -14,7 +14,7 @@ The following components are fully open and available to the community:
 - Documentation, examples, and developer guides  
 - Testing framework
 
-These modules form the foundation of the platform and enable community collaboration, research, and extensibility.
+These modules form the foundation of the engine and enable community collaboration, research, and extensibility.
 
 ## Proprietary Components
 

@@ -128,8 +128,8 @@ isort --check-only .
 
 ## Code of Conduct
 
+By contributing, you agree to follow the project’s [Code of Conduct](CODE_OF_CONDUCT.md).    
 By participating in this project, you agree to act respectfully and professionally.
-Harassment, abuse, or malicious contributions will not be tolerated.
 
 ## License
 

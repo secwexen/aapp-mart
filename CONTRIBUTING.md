@@ -95,22 +95,17 @@ The test command uses the project's configured pytest options, including coverag
 - Follow Python best practices (PEP 8).
 - Write clear, readable, and well-documented code.
 - Add or update tests for new functionality.
-- Use the provided test framework (pytest) and ensure all tests pass:
-```python
-python -m pytest -v
-```
 - All new features must align with the documented architecture.
 - Avoid introducing breaking changes without discussion.
 - Keep code compatible with the project Apache-2.0 license.
-  
-## Branching and Merge Policy
 
-- Use descriptive branch names: `feature/*`, `fix/*`, `docs/*`, `chore/*`, `refactor/*`, `test/*`
-- Base your branch on the latest `main`
-- Before merging, rebase or squash commits to maintain a clean history
-- Merges should be performed via Pull Request after review
+## Documentation
 
-## Pull Requests
+- Contributions to the documentation are gladly accepted.
+- Update [README](README.md) or other documentation as needed
+- Follow Markdown formatting and style conventions
+
+## Pull Requests Process
 
 All pull requests must:
 
@@ -120,11 +115,16 @@ All pull requests must:
 - Reference related issues or discussions when applicable
 - Include necessary documentation updates if functionality, APIs, or CLI changes
 
-## Documentation Contributions
+## Quality Checks
 
-- Contributions to the documentation are gladly accepted.
-- Update [README](README.md) or other documentation as needed
-- Follow Markdown formatting and style conventions
+Run the checks that apply to your changes:
+
+```bash
+python -m pytest -v
+black --check .
+flake8 .
+isort --check-only .
+```
 
 ## Code of Conduct
 

@@ -26,14 +26,6 @@ Preferred method:
 Where applicable, security vulnerabilities may be assigned a **CVE (Common Vulnerabilities and Exposures)** identifier.
 We will coordinate with the reporter to request and publish CVEs for confirmed issues, ensuring transparency and industry-standard tracking.
 
-## Disclosure Timeline
-
-- Critical vulnerabilities will be disclosed publicly within 30 days of confirmation, or sooner if a fix/mitigation is available.
-- High/Medium severity issues will be disclosed within 60 days.
-- Low severity issues may be disclosed at the discretion of the maintainers.
-
-This timeline ensures a balance between responsible disclosure and timely communication to the community.
-
 ## Supported Versions
 
 The project is currently in pre-release. Security fixes are prioritized for the `main` branch and the latest published release. Older pre-release releases may not receive backported fixes.
@@ -46,24 +38,7 @@ The project is currently in pre-release. Security fixes are prioritized for the 
 
 Use the exact version and commit from `git describe --tags --always` in reports.
 
-## Scope
-
-This project does not provide exploit code.  
-
-Valid reports include:
-
-- Code-level security weaknesses
-- Dependency vulnerabilities
-- Logic flaws affecting security
-- Configuration or deployment misconfigurations  
-
-Out of scope:
-
-- Social engineering
-- Denial-of-service via unrealistic traffic
-- Issues requiring physical access
-
-## Reporting Guidelines
+## Guidelines
 
 When submitting a security report, please include the following:
 

@@ -13,7 +13,7 @@ We welcome improvements to:
 
 ## Before You Start
 
-For planned features and project direction, see [ROADMAP.md](ROADMAP.md).
+For planned features and project direction, see [ROADMAP](ROADMAP.md).
 
 Before starting a substantial change, please open an issue describing:
 
@@ -90,7 +90,7 @@ make test
 
 The test command uses the project's configured pytest options, including coverage reporting.
 
-## Development Guidelines
+## Guidelines
 
 - Follow Python best practices (PEP 8).
 - Write clear, readable, and well-documented code.
@@ -119,12 +119,6 @@ All pull requests must:
 - Include a clear description of the changes
 - Reference related issues or discussions when applicable
 - Include necessary documentation updates if functionality, APIs, or CLI changes
-
-### Code Review Process
-
-- At least one reviewer must approve the PR
-- Reviewers check for code quality, tests, security, and documentation updates
-- Feedback must be addressed before merging
 
 ## Documentation Contributions
 

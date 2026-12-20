@@ -8,7 +8,7 @@ We gratefully acknowledge the individuals, projects, and organizations whose sup
 - The maintainers of Python, open source ML libraries, and graph libraries enabling rapid research and prototyping.
 - The broader security and research community for continuously sharing knowledge, tools, and techniques.
 
-## Open-Source Community
+## Community
 
 We acknowledge the maintainers, contributors, reviewers, and communities who develop and maintain the libraries, frameworks, development tools, infrastructure components, and security tooling on which modern software engineering depends.
 

@@ -36,8 +36,15 @@ This timeline ensures a balance between responsible disclosure and timely commun
 
 ## Supported Versions
 
-Security updates are provided only for the latest stable release of AAPP-MART.
-Older versions may not receive security fixes.
+The project is currently in pre-release. Security fixes are prioritized for the `main` branch and the latest published release. Older pre-release releases may not receive backported fixes.
+
+| Version        | Supported                              |
+| -------------- | -------------------------------------- |
+| Latest release | Yes                                    |
+| `main` branch  | Yes                                    |
+| Older versions | No, unless maintainers state otherwise |
+
+Use the exact version and commit from `git describe --tags --always` in reports.
 
 ## Scope
 

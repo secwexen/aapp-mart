@@ -76,7 +76,7 @@ python -m pip install .
 python -m pip install -e ".[dev]"
 ```
 
-### 5. Run the Test Suite
+### 5. Run the Test
 
 ```python
 pytest -m pytest -v

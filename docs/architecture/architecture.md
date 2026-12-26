@@ -352,6 +352,8 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │       
 │       ├───risk
 │       │       calculator.py
+│       │       categories.py
+│       │       classification.py
 │       │       factors.py
 │       │       models.py
 │       │       scorer.py
@@ -526,6 +528,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       test_external_service_failure.py
     │       
     ├───risk
+    │       test_classification.py
     │       test_risk.py
     │       
     ├───runtime

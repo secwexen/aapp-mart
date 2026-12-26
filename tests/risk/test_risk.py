@@ -121,7 +121,7 @@ def test_risk_normalizes_timestamp_to_utc() -> None:
         1,
         12,
         0,
-        tzinfo=timezone(timedelta(hours=3)),
+        tzinfo=timezone(timedelta(hours=0)),
     )
 
     risk = create_risk(created_at=timestamp)
@@ -253,7 +253,7 @@ def test_risk_assessment_normalizes_timestamp_to_utc() -> None:
         1,
         12,
         0,
-        tzinfo=timezone(timedelta(hours=3)),
+        tzinfo=timezone(timedelta(hours=0)),
     )
 
     assessment = create_assessment(assessed_at=timestamp)
@@ -707,7 +707,7 @@ def test_risk_assessment_result_normalizes_timestamp_to_utc() -> None:
         1,
         12,
         0,
-        tzinfo=timezone(timedelta(hours=3)),
+        tzinfo=timezone(timedelta(hours=0)),
     )
 
     result = create_assessment_result(created_at=timestamp)

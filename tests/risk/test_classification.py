@@ -140,7 +140,7 @@ def test_classification_normalizes_timestamp_to_utc() -> None:
         1,
         12,
         0,
-        tzinfo=timezone(timedelta(hours=0)),
+        tzinfo=timezone(timedelta(hours=1)),
     )
 
     classification = create_classification(
@@ -151,7 +151,7 @@ def test_classification_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        9,
+        11,
         0,
         tzinfo=timezone.utc,
     )

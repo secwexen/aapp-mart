@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -11,6 +10,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Any, Self, cast
 from uuid import UUID, uuid4
+
+from aapp_mart.shared.validators import require_bounded_number, require_json_compatible
 
 
 class RiskAssessmentStatus(StrEnum):
@@ -97,7 +98,10 @@ def _validate_findings(
     value: object,
 ) -> tuple[Mapping[str, Any], ...]:
     """Validate and protect structured assessment findings."""
-    if isinstance(value, (str, bytes)) or not isinstance(value, Iterable):
+    if isinstance(value, (str, bytes)) or not isinstance(
+        value,
+        Iterable,
+    ):
         raise TypeError("Findings must be an iterable of mappings.")
 
     items = cast(Iterable[object], value)
@@ -129,39 +133,10 @@ def _validate_status(value: object) -> RiskAssessmentStatus:
     return value
 
 
-def _to_json_compatible(value: object) -> Any:
-    """Convert supported values into JSON-compatible structures."""
-    if isinstance(value, Mapping):
-        mapping = cast(Mapping[object, Any], value)
-        result: dict[str, Any] = {}
-
-        for key, item in mapping.items():
-            if not isinstance(key, str):
-                raise TypeError("JSON object keys must be strings.")
-
-            result[key] = _to_json_compatible(item)
-
-        return result
-
-    if isinstance(value, (list, tuple)):
-        items = cast(Iterable[object], value)
-        return [_to_json_compatible(item) for item in items]
-
-    if value is None or isinstance(value, (str, bool, int)):
-        return value
-
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            raise ValueError("Non-finite numbers are not valid JSON values.")
-
-        return value
-
-    raise TypeError(f"Unsupported metadata value type: {type(value).__name__}.")
-
-
 def _validate_payload(
     value: object,
     expected_keys: set[str],
+    optional_keys: set[str] | None = None,
 ) -> Mapping[str, Any]:
     """Validate a serialized model payload."""
     if not isinstance(value, Mapping):
@@ -173,8 +148,9 @@ def _validate_payload(
         raise TypeError("Serialized model keys must be strings.")
 
     keys = set(payload)
+    allowed_keys = expected_keys | (optional_keys or set())
 
-    if keys != expected_keys:
+    if not expected_keys.issubset(keys) or not keys.issubset(allowed_keys):
         raise ValueError("Serialized model data contains missing or unexpected fields.")
 
     return cast(Mapping[str, Any], payload)
@@ -226,6 +202,102 @@ def _serialize_json(value: Mapping[str, Any]) -> str:
     )
 
 
+def _validate_score_component(
+    value: object,
+    field_name: str,
+    minimum: float,
+    maximum: float,
+) -> float:
+    """Validate a finite numeric risk score component."""
+    return require_bounded_number(
+        value,
+        field_name,
+        minimum,
+        maximum,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class RiskScore:
+    """Represent a validated and deterministic risk score."""
+
+    likelihood: float
+    impact: float
+    score: float
+
+    def __post_init__(self) -> None:
+        """Validate scoring components and their calculated result."""
+        likelihood = _validate_score_component(
+            self.likelihood,
+            "Likelihood",
+            0.0,
+            1.0,
+        )
+        impact = _validate_score_component(
+            self.impact,
+            "Impact",
+            0.0,
+            10.0,
+        )
+        score = _validate_score_component(
+            self.score,
+            "Risk score",
+            0.0,
+            10.0,
+        )
+
+        expected_score = likelihood * impact
+
+        if score != expected_score:
+            raise ValueError("Risk score must equal likelihood multiplied by impact.")
+
+        object.__setattr__(self, "likelihood", likelihood)
+        object.__setattr__(self, "impact", impact)
+        object.__setattr__(self, "score", score)
+
+    def to_dict(self) -> dict[str, float]:
+        """Return a dictionary representation of the risk score."""
+        return {
+            "likelihood": self.likelihood,
+            "impact": self.impact,
+            "score": self.score,
+        }
+
+    def to_json(self) -> str:
+        """Serialize the risk score into deterministic JSON."""
+        return _serialize_json(self.to_dict())
+
+    @classmethod
+    def from_dict(cls, value: object) -> Self:
+        """Create a risk score from dictionary data."""
+        payload = _validate_payload(
+            value,
+            {"likelihood", "impact", "score"},
+        )
+
+        return cls(
+            likelihood=payload["likelihood"],
+            impact=payload["impact"],
+            score=payload["score"],
+        )
+
+    @classmethod
+    def from_json(cls, value: str) -> Self:
+        """Create a risk score from a JSON string."""
+        return cls.from_dict(json.loads(value))
+
+
+def _validate_risk_score(value: object) -> RiskScore | None:
+    """Validate an optional risk score."""
+    if value is None:
+        return None
+
+    if not isinstance(value, RiskScore):
+        raise TypeError("Risk score must be a RiskScore instance.")
+
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Risk:
     """Represent a security risk."""
@@ -274,7 +346,11 @@ class Risk:
             "title": self.title,
             "description": self.description,
             "created_at": self.created_at.isoformat(),
-            "metadata": _to_json_compatible(self.metadata),
+            "metadata": require_json_compatible(
+                self.metadata,
+                "Non-finite numbers are not valid JSON values.",
+                "Unsupported metadata value type: {}.",
+            ),
         }
 
     def to_json(self) -> str:
@@ -360,7 +436,11 @@ class RiskAssessment:
             "assessment_id": str(self.assessment_id),
             "status": self.status.value,
             "assessed_at": self.assessed_at.isoformat(),
-            "metadata": _to_json_compatible(self.metadata),
+            "metadata": require_json_compatible(
+                self.metadata,
+                "Non-finite numbers are not valid JSON values.",
+                "Unsupported metadata value type: {}.",
+            ),
         }
 
     def to_json(self) -> str:
@@ -397,10 +477,11 @@ class RiskAssessment:
 
     @classmethod
     def from_json(cls, value: str) -> Self:
-        """Create an assessment from a JSON string."""
+        """Create an assessment from serialized JSON."""
         return cls.from_dict(json.loads(value))
 
 
+# pylint: disable=too-many-instance-attributes
 @dataclass(frozen=True, slots=True)
 class RiskAssessmentResult:
     """Represent the structured result of a risk assessment."""
@@ -412,6 +493,7 @@ class RiskAssessmentResult:
     findings: tuple[Mapping[str, Any], ...] = field(default_factory=_empty_findings)
     metadata: Mapping[str, Any] = field(default_factory=_empty_metadata)
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    risk_score: RiskScore | None = None
 
     def __post_init__(self) -> None:
         """Validate and protect assessment result data."""
@@ -453,18 +535,39 @@ class RiskAssessmentResult:
                 "Result creation timestamp",
             ),
         )
+        object.__setattr__(
+            self,
+            "risk_score",
+            _validate_risk_score(self.risk_score),
+        )
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation of the result."""
-        return {
+        result: dict[str, Any] = {
             "risk_id": str(self.risk_id),
             "assessment_id": str(self.assessment_id),
             "summary": self.summary,
             "status": self.status.value,
-            "findings": [_to_json_compatible(finding) for finding in self.findings],
-            "metadata": _to_json_compatible(self.metadata),
+            "findings": [
+                require_json_compatible(
+                    finding,
+                    "Non-finite numbers are not valid JSON values.",
+                    "Unsupported metadata value type: {}.",
+                )
+                for finding in self.findings
+            ],
+            "metadata": require_json_compatible(
+                self.metadata,
+                "Non-finite numbers are not valid JSON values.",
+                "Unsupported metadata value type: {}.",
+            ),
             "created_at": self.created_at.isoformat(),
         }
+
+        if self.risk_score is not None:
+            result["risk_score"] = self.risk_score.to_dict()
+
+        return result
 
     def to_json(self) -> str:
         """Serialize the result into deterministic JSON."""
@@ -484,7 +587,15 @@ class RiskAssessmentResult:
                 "metadata",
                 "created_at",
             },
+            optional_keys={"risk_score"},
         )
+
+        risk_score_data = payload.get("risk_score")
+
+        if risk_score_data is None:
+            risk_score = None
+        else:
+            risk_score = RiskScore.from_dict(risk_score_data)
 
         return cls(
             risk_id=_parse_uuid(payload["risk_id"], "Risk ID"),
@@ -500,17 +611,19 @@ class RiskAssessmentResult:
                 payload["created_at"],
                 "Result creation timestamp",
             ),
+            risk_score=risk_score,
         )
 
     @classmethod
     def from_json(cls, value: str) -> Self:
-        """Create a result from a JSON string."""
+        """Create a result from serialized JSON."""
         return cls.from_dict(json.loads(value))
 
 
-__all__ = [
+__all__ = (
     "Risk",
     "RiskAssessment",
     "RiskAssessmentResult",
     "RiskAssessmentStatus",
-]
+    "RiskScore",
+)

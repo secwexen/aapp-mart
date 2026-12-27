@@ -119,7 +119,7 @@ def test_risk_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        12,
+        9,
         0,
         tzinfo=timezone(timedelta(hours=0)),
     )
@@ -130,7 +130,7 @@ def test_risk_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        9,
+        6,
         0,
         tzinfo=timezone.utc,
     )
@@ -251,7 +251,7 @@ def test_risk_assessment_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        12,
+        9,
         0,
         tzinfo=timezone(timedelta(hours=0)),
     )
@@ -262,7 +262,7 @@ def test_risk_assessment_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        9,
+        6,
         0,
         tzinfo=timezone.utc,
     )
@@ -705,7 +705,7 @@ def test_risk_assessment_result_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        12,
+        9,
         0,
         tzinfo=timezone(timedelta(hours=0)),
     )
@@ -716,7 +716,7 @@ def test_risk_assessment_result_normalizes_timestamp_to_utc() -> None:
         2026,
         1,
         1,
-        9,
+        6,
         0,
         tzinfo=timezone.utc,
     )

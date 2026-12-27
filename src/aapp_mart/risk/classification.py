@@ -12,6 +12,7 @@ from typing import Any, Self, cast
 from uuid import UUID
 
 from aapp_mart.risk.categories import RiskCategory
+from aapp_mart.shared.validators import require_json_compatible
 
 
 def _empty_mapping() -> Mapping[str, Any]:
@@ -201,9 +202,17 @@ class RiskClassification:
         return {
             "risk_id": str(self.risk_id),
             "category": self.category.value,
-            "context": _to_json_compatible(self.context),
+            "context": require_json_compatible(
+                self.context,
+                "Non-finite numbers are invalid JSON values.",
+                "Unsupported classification value: {}.",
+            ),
             "classified_at": self.classified_at.isoformat(),
-            "metadata": _to_json_compatible(self.metadata),
+            "metadata": require_json_compatible(
+                self.metadata,
+                "Non-finite numbers are invalid JSON values.",
+                "Unsupported classification value: {}.",
+            ),
         }
 
     def to_json(self) -> str:

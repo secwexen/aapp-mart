@@ -1,79 +1,140 @@
 # Risk Scoring Model
 
-AAPP-MART calculates risk using a structured composite model:
+AAPP-MART uses a deterministic risk scoring model to evaluate identified security risks.
+
+The current scoring implementation follows this formula:
 
 $$
-Risk = Likelihood \times Impact
+RiskScore = Likelihood \times Impact
 $$
 
-This document describes how risk is derived, weighted, and reported.
+The model provides a bounded and reproducible scoring foundation for security risk assessment.
 
 ## 1. Likelihood
 
-Likelihood represents the probability of a given attack path being successful.  
-It is derived from:
+Likelihood represents the estimated probability of a security risk materializing within the defined assessment context.
+
+The current implementation accepts values within this range:
+
+- Minimum: `0.0`
+- Maximum: `1.0`
+
+Likelihood is provided as an assessment input. The current scoring implementation does not independently calculate probability from vulnerability or attack-path data.
+
+Future extensions may consider:
 
 - Vulnerability exploitability
 - Exposure level
 - Privilege requirements
-- Chaining feasibility within the attack graph
+- Attack-path feasibility
 
 ## 2. Impact
 
-Impact quantifies the potential effect of a successful attack.  
-It is weighted using:
+Impact represents the potential effect of a security risk.
+
+The current implementation accepts values within this range:
+
+- Minimum: `0.0`
+- Maximum: `10.0`
+
+Impact is provided as an assessment input.
+
+Future extensions may consider:
 
 - Asset criticality
-- Privilege escalation level
+- Privilege escalation impact
 - Lateral movement amplification
-- Business sensitivity (if provided)
+- Business sensitivity
 
-## 3. Asset Criticality Weighting
+## 3. Risk Score Calculation
 
-Each asset may be assigned a criticality factor to adjust the risk:
+The current scoring mechanism multiplies validated likelihood and
+impact values:
 
 $$
-AdjustedRisk = Risk \times AssetWeight
+RiskScore = Likelihood \times Impact
 $$
 
-This allows the model to prioritize more critical assets in scoring and reporting.
+The resulting score is bounded by:
 
-## 4. CVSS Integration
+$$
+0.0 \leq RiskScore \leq 10.0
+$$
 
-If vulnerability scan data is provided, the system can incorporate CVSS (Common Vulnerability Scoring System) metrics aligned with FIRST standards.  
+The maximum score is defined by the shared `MAX_RISK_SCORE` constant.
 
-- CVSS values act as input modifiers, not sole determinants.
-- This integration enhances risk scoring accuracy while maintaining deterministic control.
+The calculation is deterministic and does not introduce random factors, external dependencies, or automatic score adjustments.
 
-## 5. Confidence Score
+### 3.1 Validation Rules
 
-Each reported risk includes a confidence indicator based on:
+The scoring implementation enforces the following rules:
 
-- Completeness of input data
-- Assumption density
-- Coverage of the simulated path in the attack graph
+- Likelihood must be a finite numeric value.
+- Likelihood must be between `0.0` and `1.0`.
+- Impact must be a finite numeric value.
+- Impact must be between `0.0` and `10.0`.
+- Boolean values are not accepted as numeric inputs.
+- Invalid input types and out-of-range values are rejected.
+- Scoring factors are immutable after initialization.
 
-This ensures transparency and supports reproducibility of the results.
+## 4. Asset Criticality Weighting
 
-## 6. Security Boundaries & Operational Safeguards
+Asset criticality weighting is a planned extension.
 
-AAPP-MART is designed as a controlled simulation engine. Safeguards include:
+The proposed model is:
 
-- Non-destructive simulation enforcement
-- No payload execution
-- No arbitrary command execution on targets
-- No uncontrolled exploitation logic
-- No automated scanning beyond defined scope
+$$
+AdjustedRisk = RiskScore \times AssetWeight
+$$
 
-### 6.1 Scope Restriction
+Asset weighting is not currently applied by the scoring implementation. A defined weighting scale and validation criteria are required before this capability can be introduced.
+
+## 5. CVSS Integration
+
+CVSS (Common Vulnerability Scoring System) integration is a planned extension.
+
+Potential future capabilities include:
+
+- Using CVSS metrics as additional assessment inputs.
+- Supporting vulnerability-related risk modifiers.
+- Preserving deterministic scoring behavior.
+- Avoiding reliance on CVSS as the sole risk determinant.
+
+CVSS integration is not part of the current scoring implementation.
+
+## 6. Confidence Score
+
+Confidence scoring is a planned extension intended to represent the reliability and completeness of assessment results.
+
+Potential inputs include:
+
+- Completeness of assessment data.
+- Number and significance of assumptions.
+- Coverage of the simulated attack path.
+
+Confidence scoring is not currently calculated by the risk scorer.
+
+## 7. Security Boundaries and Operational Safeguards
+
+AAPP-MART is designed as a controlled security validation and simulation engine.
+
+Its operational boundaries include:
+
+- Non-destructive simulation behavior.
+- No payload execution.
+- No arbitrary command execution on targets.
+- No uncontrolled exploitation logic.
+- No automated scanning beyond explicitly defined scope.
+
+### 7.1 Scope Restriction
 
 - Targets must be explicitly defined.
-- The engine does not autonomously expand scope.
+- The engine must not autonomously expand assessment scope.
 
-### 6.2 Operational Controls
+### 7.2 Operational Controls
 
-- Structured logging of all simulation steps
-- Deterministic execution boundaries
-- Configurable simulation modes (Prediction-Only vs Simulation)
+- Structured logging of simulation activities.
+- Deterministic execution boundaries.
+- Controlled simulation modes.
 
-These constraints ensure that AAPP-MART remains a defensive validation platform rather than an offensive exploitation tool.
+These boundaries position AAPP-MART as a defensive security validation and simulation platform.

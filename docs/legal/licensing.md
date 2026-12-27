@@ -14,7 +14,7 @@ The following components are fully open and available to the community:
 - Documentation, examples, and developer guides  
 - Testing framework
 
-These modules form the foundation of the platform and enable community collaboration, research, and extensibility.
+These modules form the foundation of the engine and enable community collaboration, research, and extensibility.
 
 ## Proprietary Components
 
@@ -31,8 +31,8 @@ This hybrid model ensures:
 - Commercial sustainability for enterprise‑grade features
 - A clear separation between open‑source and proprietary modules
 
-## Open Source License
+## License
 
 Copyright © 2026 secwexen.
 
-The open-source components of AAPP-MART are distributed under the [Apache-2.0](../LICENSE) open-source license. Proprietary components and all materials not explicitly released under an open-source license remain the intellectual property of the AAPP-MART.
+The open-source components of AAPP-MART are distributed under the [Apache-2.0](../LICENSE) license. Proprietary components and all materials not explicitly released under an open-source license remain the intellectual property of the AAPP-MART.

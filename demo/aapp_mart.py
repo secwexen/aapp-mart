@@ -1,15 +1,17 @@
 """
-=== AAPP-MART - AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine Demo ===
+=============================================================================================================
+   AAPP-MART - AI-Powered Autonomous Attack Path Prediction & Multi-Agent Red Team Simulation Engine Demo
+=============================================================================================================
 
-Install dependencies:
+INSTALLATION:
     python -m pip install rich
 
-Usage:
+USAGE:
     python aapp_mart.py --target 10.10.20.15
     python aapp_mart.py --version
     python aapp_mart.py --help
 
-Safety:
+DISCLAIMER:
     This demo does NOT perform real exploitation, network scanning,
     credential access, lateral movement, persistence, or data collection.
     All activities are simulated using predefined or scenario-based attack paths.

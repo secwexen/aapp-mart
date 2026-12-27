@@ -41,11 +41,15 @@ git checkout -b feature/feature-name
 ### 3. Review the Repository Structure
 
 ```text
+data/                # Data files and data sources
+deployment/          # Deployment and infrastructure configurations
 docs/                # Project documentation
+examples/            # Usage examples and templates
+models/              # Model files or model definitions
+observability/       # Logging, metrics, and tracing configurations
+scripts/             # Helper and automation scripts
 src/aapp_mart/       # Application source code
 tests/               # Automated tests
-Makefile             # Development and build commands
-pyproject.toml       # Project and tool configuration
 ```
 
 ### 4. Set Up Python
@@ -134,6 +138,8 @@ Respectful and professional communication is expected at all times.
 ## License
 
 By contributing to AAPP-MART, you acknowledge and agree that all contributions submitted to the project will be licensed under the terms of the Apache-2.0 License.
+
+Copyright © 2026 secwexen.
 
 For full license details, see [LICENSE](LICENSE).
 

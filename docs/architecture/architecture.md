@@ -107,7 +107,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │   │   │   
 │   │   └───decisions
 │   │           README.md
-│   │       
+│   │           
 │   ├───concepts
 │   │       agents.md
 │   │       concepts.md
@@ -528,8 +528,11 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       test_external_service_failure.py
     │       
     ├───risk
+    │       test_calculator.py
     │       test_classification.py
+    │       test_factors.py
     │       test_risk.py
+    │       test_score.py
     │       
     ├───runtime
     │       test_execution.py
@@ -547,6 +550,8 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       test_shared.py
     │       
     ├───simulation
+    │       test_catalog.py
+    │       test_scenario.py
     │       test_simulation.py
     │       test_simulator.py
     │       

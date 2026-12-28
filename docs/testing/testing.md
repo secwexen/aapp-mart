@@ -2,15 +2,11 @@
 
 This document describes how to run tests for AAPP-MART and verify the behavior of its core components.
 
-## Testing Requirements
-
-Before running the test suite, install the project and development
-
-### Install Dependencies
+## Install Dependencies
 
 Create a virtual environment:
 
-```python
+```bash
 python -m venv .venv
 ```
 
@@ -22,19 +18,14 @@ source .venv/bin/activate
 
 Activate it on Windows:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install AAPP-MART:
+Install dependencies:
 
 ```bash
 python -m pip install .
-```
-
-Install the development dependencies:
-
-```bash
 python -m pip install -e ".[dev]"
 ```
 
@@ -42,11 +33,11 @@ python -m pip install -e ".[dev]"
 
 Run the complete test suite:
 
-```python
+```bash
 python -m pytest -v
 ```
 
-Alternatively, use the Makefile target:
+Alternatively:
 
 ```bash
 make test

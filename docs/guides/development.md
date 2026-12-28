@@ -50,7 +50,7 @@ cd aapp-mart
 
 Create virtual environment:
 
-```python
+```bash
 python -m venv .venv
 ```
 
@@ -62,25 +62,25 @@ source .venv/bin/activate
 
 Activate it on Windows:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
 Install AAPP-MART:
 
-```python
+```bash
 python -m pip install .
 ```
 
 Install the development dependencies:
 
-```python
+```bash
 python -m pip install -e ".[dev]"
 ```
 
 Run tests to verify the environment:
 
-```python
+```bash
 python -m pytest -v
 ```
 

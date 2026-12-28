@@ -79,7 +79,7 @@ For full details, refer to the [Features](docs/product/features.md) file.
 
 ### Usage
 
-```python
+```bash
 python demo/aapp_mart.py --target 10.10.20.15
 ```
 
@@ -198,7 +198,7 @@ The API binds to `127.0.0.1` by default and is accessible only from the local ma
 
 Run the full pytest suite:
 
-```python
+```bash
 python -m pytest -v
 ```
 

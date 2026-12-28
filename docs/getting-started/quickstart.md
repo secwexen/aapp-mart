@@ -44,6 +44,6 @@ The API binds to `127.0.0.1` by default and is accessible only from the local ma
 
 Run the full pytest suite:
 
-```python
+```bash
 python -m pytest -v
 ```

@@ -26,6 +26,11 @@ Install dependencies:
 
 ```bash
 python -m pip install .
+```
+
+Install the development dependencies:
+
+```bash
 python -m pip install -e ".[dev]"
 ```
 

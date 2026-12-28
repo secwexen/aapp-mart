@@ -16,12 +16,15 @@ cd aapp-mart
 The main project components are organized as follows:
 
 ```text
-.
-├── docs/                 # Project documentation
-├── src/aapp_mart/        # Application source code
-├── tests/                # Automated tests
-├── Makefile              # Development and build commands
-└── pyproject.toml        # Project and tool configuration
+data/                # Data files and data sources
+deployment/          # Deployment and infrastructure configurations
+docs/                # Project documentation
+examples/            # Usage examples and templates
+models/              # Model files or model definitions
+observability/       # Logging, metrics, and tracing configurations
+scripts/             # Helper and automation scripts
+src/aapp_mart/       # Application source code
+tests/               # Automated tests
 ```
 
 ## 3. Install Python
@@ -30,13 +33,13 @@ The project requires Python 3.13 or later.
 
 Check the installed version:
 
-```python
+```bash
 python --version
 ```
 
 or:
 
-```python
+```bash
 python3 --version
 ```
 
@@ -46,7 +49,7 @@ Install Python 3.13+ if the required version is not available.
 
 Create a virtual environment:
 
-```python
+```bash
 python -m venv .venv
 ```
 
@@ -58,7 +61,7 @@ source .venv/bin/activate
 
 Activate it on Windows:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -95,7 +98,7 @@ The API binds to `127.0.0.1` by default and is accessible only from the local ma
 
 Run the automated tests before making changes:
 
-```python
+```bash
 pytest -m pytest -v
 ```
 

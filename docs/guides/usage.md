@@ -15,7 +15,7 @@ cd aapp-mart
 
 Use a supported Python version.
 
-```python
+```bash
 python --version
 python -m venv .venv
 ```
@@ -28,7 +28,7 @@ source .venv/bin/activate
 
 Activate it on Windows:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -41,7 +41,7 @@ python -m pip install -e ".[dev]"
 
 ### 3. Run the Test
 
-```python
+```bash
 pytest -m pytest -v
 ```
 

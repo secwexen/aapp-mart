@@ -65,7 +65,7 @@ Activate it on Windows:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install AAPP-MART:
+Install dependencies:
 
 ```bash
 python -m pip install .

@@ -139,7 +139,7 @@ Respectful and professional communication is expected at all times.
 
 By contributing to AAPP-MART, you acknowledge and agree that all contributions submitted to the project will be licensed under the terms of the Apache-2.0 License.
 
-Copyright © 2026 secwexen.
+Copyright © 2026-2027 secwexen.
 
 For full license details, see [LICENSE](LICENSE).
 

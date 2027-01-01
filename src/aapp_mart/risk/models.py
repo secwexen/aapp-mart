@@ -11,6 +11,8 @@ from types import MappingProxyType
 from typing import Any, Self, cast
 from uuid import UUID, uuid4
 
+from aapp_mart.risk.severity import classify_risk_severity
+from aapp_mart.shared.constants import Severity
 from aapp_mart.shared.validators import require_bounded_number, require_json_compatible
 
 
@@ -540,6 +542,14 @@ class RiskAssessmentResult:
             "risk_score",
             _validate_risk_score(self.risk_score),
         )
+
+    @property
+    def severity(self) -> Severity | None:
+        """Return severity derived from the risk score, if available."""
+        if self.risk_score is None:
+            return None
+
+        return classify_risk_severity(self.risk_score.score)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation of the result."""

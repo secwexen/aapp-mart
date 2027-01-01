@@ -8,7 +8,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from aapp_mart.risk.models import Risk, RiskAssessment, RiskAssessmentResult, RiskAssessmentStatus
+from aapp_mart.risk.models import Risk, RiskAssessment, RiskAssessmentResult, RiskAssessmentStatus, RiskScore
+from aapp_mart.shared.constants import Severity
 
 
 def create_risk(**overrides: Any) -> Risk:
@@ -550,6 +551,26 @@ def test_risk_assessment_result_creation() -> None:
     assert not result.findings
     assert result.metadata == {}
     assert result.created_at.tzinfo == timezone.utc
+
+
+def test_risk_assessment_result_derives_severity_from_score() -> None:
+    """Derive severity from the calculated risk score."""
+    result = create_assessment_result(
+        risk_score=RiskScore(
+            likelihood=0.8,
+            impact=10.0,
+            score=8.0,
+        ),
+    )
+
+    assert result.severity == Severity.HIGH
+
+
+def test_risk_assessment_result_severity_is_none_without_score() -> None:
+    """Return no severity when the result has no risk score."""
+    result = create_assessment_result(risk_score=None)
+
+    assert result.severity is None
 
 
 def test_risk_assessment_result_accepts_custom_status() -> None:

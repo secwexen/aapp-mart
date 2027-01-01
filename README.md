@@ -224,7 +224,7 @@ AAPP-MART is a security assessment and simulation tool. Outputs must be reviewed
 
 ## License
 
-Copyright © 2026 secwexen.
+Copyright © 2026-2027 secwexen.
 
 This project is licensed under the Apache-2.0 License.  
 See the [LICENSE](LICENSE) file for full details.

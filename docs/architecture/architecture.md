@@ -357,6 +357,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
 │       │       factors.py
 │       │       models.py
 │       │       scorer.py
+│       │       severity.py
 │       │       __init__.py
 │       │       
 │       ├───runtime
@@ -533,6 +534,7 @@ This document describes the architecture of AAPP-MART Community Edition, includi
     │       test_factors.py
     │       test_risk.py
     │       test_score.py
+    │       test_severity.py
     │       
     ├───runtime
     │       test_execution.py

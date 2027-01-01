@@ -48,8 +48,7 @@ Future extensions may consider:
 
 ## 3. Risk Score Calculation
 
-The current scoring mechanism multiplies validated likelihood and
-impact values:
+The current scoring mechanism multiplies validated likelihood and impact values:
 
 $$
 RiskScore = Likelihood \times Impact
@@ -77,7 +76,37 @@ The scoring implementation enforces the following rules:
 - Invalid input types and out-of-range values are rejected.
 - Scoring factors are immutable after initialization.
 
-## 4. Asset Criticality Weighting
+## 4. Risk Severity Classification
+
+AAPP-MART maps calculated risk scores to standardized severity levels to provide a consistent interpretation of assessment results.
+
+The severity classification uses the existing shared `Severity` enumeration:
+
+- `INFO`
+- `LOW`
+- `MEDIUM`
+- `HIGH`
+- `CRITICAL`
+
+The score-to-severity mapping is deterministic and follows these thresholds:
+
+| Risk Score             | Severity   |
+| ---------------------- | ---------- |
+| `0.0`                  | `INFO`     |
+| `> 0.0` and `< 4.0`    | `LOW`      |
+| `>= 4.0` and `< 7.0`   | `MEDIUM`   |
+| `>= 7.0` and `< 9.0`   | `HIGH`     |
+| `>= 9.0` and `<= 10.0` | `CRITICAL` |
+
+These severity boundaries use the CVSS v3.1 qualitative severity ranges as a reference. The `INFO` level represents AAPP-MART's handling of a zero risk score.
+
+**AAPP-MART RiskScore is not a CVSS score.** It is calculated using AAPP-MART's own likelihood and impact inputs. The severity mapping does not implement CVSS metrics, CVSS calculations, or vulnerability scoring.
+
+Severity is derived from the calculated `RiskScore` through `classify_risk_severity`. It is exposed by `RiskAssessmentResult` as a derived property when a risk score is available. If no risk score is present, severity is `None`.
+
+Invalid, non-finite, unsupported, or out-of-range score values are rejected rather than assigned a severity level.
+
+## 5. Asset Criticality Weighting
 
 Asset criticality weighting is a planned extension.
 
@@ -89,7 +118,7 @@ $$
 
 Asset weighting is not currently applied by the scoring implementation. A defined weighting scale and validation criteria are required before this capability can be introduced.
 
-## 5. CVSS Integration
+## 6. CVSS Integration
 
 CVSS (Common Vulnerability Scoring System) integration is a planned extension.
 
@@ -100,9 +129,9 @@ Potential future capabilities include:
 - Preserving deterministic scoring behavior.
 - Avoiding reliance on CVSS as the sole risk determinant.
 
-CVSS integration is not part of the current scoring implementation.
+CVSS integration is not part of the current scoring implementation. The use of CVSS v3.1 severity boundaries as a reference does not constitute CVSS integration.
 
-## 6. Confidence Score
+## 7. Confidence Score
 
 Confidence scoring is a planned extension intended to represent the reliability and completeness of assessment results.
 
@@ -114,7 +143,7 @@ Potential inputs include:
 
 Confidence scoring is not currently calculated by the risk scorer.
 
-## 7. Security Boundaries and Operational Safeguards
+## 8. Security Boundaries and Operational Safeguards
 
 AAPP-MART is designed as a controlled security validation and simulation engine.
 
@@ -126,12 +155,12 @@ Its operational boundaries include:
 - No uncontrolled exploitation logic.
 - No automated scanning beyond explicitly defined scope.
 
-### 7.1 Scope Restriction
+### 8.1 Scope Restriction
 
 - Targets must be explicitly defined.
 - The engine must not autonomously expand assessment scope.
 
-### 7.2 Operational Controls
+### 8.2 Operational Controls
 
 - Structured logging of simulation activities.
 - Deterministic execution boundaries.
